@@ -100,10 +100,9 @@
 }
 
 @container ds-sidebar (max-width: 56px) {
-  :where(.ds-settings) .sidebar-item:is(.active, [aria-current="page"]) {
-    justify-content: center;
-    align-items: center;
-  }
+  /* The compact padding formula already seats the icon at its final position,
+     so no justify-content flip here: it cannot transition and would jog the
+     active icon sideways while the sidebar width animates past this query. */
   /* Keep the link name accessible when its icon is shown on its own. */
   :where(.ds-settings) .sidebar-item:is(.active, [aria-current="page"]) .sidebar-icon ~ .sidebar-label {
     position: absolute;
