@@ -23,7 +23,6 @@ body {
 .sidebar {
   background: var(--ds-bg-secondary);
   box-shadow: inset -1px 0 var(--ds-border);
-  padding-bottom: 16px;
 }
 .sidebar-compact .sidebar-primary { scrollbar-width: none; }
 .sidebar-item { text-decoration: none; }
