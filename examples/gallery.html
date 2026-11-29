@@ -27,28 +27,43 @@
         <button type="button" class="sidebar-toggle" aria-label="展开导航">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="sidebar-title"><span class="gallery-mark" aria-hidden="true"></span>控件图库</div>
+        <div class="sidebar-title"><span class="sidebar-icon gallery-mark" aria-hidden="true"></span>控件图库</div>
       </div>
       <div class="sidebar-primary">
         <div class="sidebar-group-label">控件分类</div>
         <a class="sidebar-item" href="#buttons" aria-current="page">
           <span class="sidebar-icon icon-button" aria-hidden="true"></span><span class="sidebar-label">按钮与操作</span>
         </a>
-        <a class="sidebar-item" href="#inputs">
-          <span class="sidebar-icon icon-text" aria-hidden="true">T</span><span class="sidebar-label">文本与数值</span>
-        </a>
-        <a class="sidebar-item" href="#selection">
-          <span class="sidebar-icon icon-check" aria-hidden="true"></span><span class="sidebar-label">选择控件</span>
-        </a>
-        <a class="sidebar-item" href="#pivot">
-          <span class="sidebar-icon icon-pivot" aria-hidden="true"></span><span class="sidebar-label">标签页</span>
-        </a>
-        <a class="sidebar-item" href="#lists">
-          <span class="sidebar-icon icon-list" aria-hidden="true"></span><span class="sidebar-label">列表与折叠</span>
-        </a>
-        <a class="sidebar-item" href="#feedback">
-          <span class="sidebar-icon icon-message" aria-hidden="true"></span><span class="sidebar-label">菜单与反馈</span>
-        </a>
+        <div class="sidebar-branch">
+          <button type="button" class="sidebar-item sidebar-branch-toggle" aria-expanded="false" aria-controls="nav-inputs">
+            <span class="sidebar-icon icon-text" aria-hidden="true">T</span><span class="sidebar-label">基础输入</span>
+          </button>
+          <div class="sidebar-subnav" id="nav-inputs" hidden>
+            <a class="sidebar-item" href="#inputs"><span class="sidebar-label">文本与数值</span></a>
+            <a class="sidebar-item" href="#selection"><span class="sidebar-label">选择控件</span></a>
+            <a class="sidebar-item" href="#number-title"><span class="sidebar-label">数值输入</span></a>
+            <a class="sidebar-item" href="#schedule-title"><span class="sidebar-label">日期与时间</span></a>
+          </div>
+        </div>
+        <div class="sidebar-branch">
+          <button type="button" class="sidebar-item sidebar-branch-toggle" aria-expanded="false" aria-controls="nav-pages">
+            <span class="sidebar-icon icon-list" aria-hidden="true"></span><span class="sidebar-label">页面组织</span>
+          </button>
+          <div class="sidebar-subnav" id="nav-pages" hidden>
+            <a class="sidebar-item" href="#pivot"><span class="sidebar-icon icon-pivot" aria-hidden="true"></span><span class="sidebar-label">标签页</span></a>
+            <a class="sidebar-item" href="#lists"><span class="sidebar-label">列表与折叠</span></a>
+          </div>
+        </div>
+        <div class="sidebar-branch">
+          <button type="button" class="sidebar-item sidebar-branch-toggle" aria-expanded="false" aria-controls="nav-feedback">
+            <span class="sidebar-icon icon-message" aria-hidden="true"></span><span class="sidebar-label">反馈与弹层</span>
+          </button>
+          <div class="sidebar-subnav" id="nav-feedback" hidden>
+            <a class="sidebar-item" href="#feedback"><span class="sidebar-label">菜单与反馈</span></a>
+            <a class="sidebar-item" href="#dialog-title"><span class="sidebar-label">消息框</span></a>
+            <a class="sidebar-item" href="#info-title"><span class="sidebar-label">内联提示条</span></a>
+          </div>
+        </div>
       </div>
       <div class="sidebar-secondary">
         <a class="sidebar-item" href="#about">
@@ -140,7 +155,7 @@
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="number-title">
-            <h2 class="section-title" id="number-title">数值输入</h2>
+            <h2 class="section-title" id="number-title" tabindex="-1">数值输入</h2>
             <div class="section-card">
               <div class="setting-row">
                 <label class="setting-info setting-label" for="level">滑块</label>
@@ -164,7 +179,7 @@
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="schedule-title">
-            <h2 class="section-title" id="schedule-title">日期与时间</h2>
+            <h2 class="section-title" id="schedule-title" tabindex="-1">日期与时间</h2>
             <div class="section-card">
               <div class="setting-row">
                 <div class="setting-info">
@@ -417,7 +432,7 @@
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="dialog-title">
-            <h2 class="section-title" id="dialog-title">消息框</h2>
+            <h2 class="section-title" id="dialog-title" tabindex="-1">消息框</h2>
             <div class="section-card">
               <div class="setting-row">
                 <div class="setting-info">
@@ -433,7 +448,7 @@
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="info-title">
-            <h2 class="section-title" id="info-title">内联提示条</h2>
+            <h2 class="section-title" id="info-title" tabindex="-1">内联提示条</h2>
             <div class="section-card">
               <div class="setting-row">
                 <label class="setting-info setting-label" for="severity">提示类型</label>

@@ -98,6 +98,7 @@ body {
 }
 #gallery { max-width: 52rem; margin: auto; padding: clamp(16px, 4vw, 48px); padding-bottom: 156px; }
 h1 { margin: 0 0 24px; font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.25; }
+#gallery h2[tabindex="-1"] { scroll-margin-top: 24px; }
 .preview {
   margin: 0 0 26px;
   overflow: hidden;

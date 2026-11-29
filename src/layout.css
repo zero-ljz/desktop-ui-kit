@@ -76,7 +76,13 @@
   background-color: var(--ds-bg-active);
   font-weight: 600;
 }
-:where(.ds-settings) .sidebar-item:is(.active, [aria-current="page"])::before {
+:where(.ds-settings) .sidebar-item:is(.active, [aria-current="page"])::before,
+:where(.ds-settings) .app-container:not(.sidebar-top) > .sidebar
+  .sidebar-branch:has(> .sidebar-subnav .sidebar-item:is(.active, [aria-current="page"]))
+  > .sidebar-branch-toggle:is([aria-expanded="false"], .sidebar-compact *)::before,
+:where(.ds-settings) .sidebar-top > .sidebar .sidebar-overflow
+  .sidebar-branch:has(> .sidebar-subnav .sidebar-item:is(.active, [aria-current="page"]))
+  > .sidebar-branch-toggle[aria-expanded="false"]::before {
   content: '';
   position: absolute;
   left: 0;
@@ -84,8 +90,15 @@
   transform: translateY(-50%);
   width: 3px;
   height: 16px;
-  background-color: var(--ds-accent);
+  background-color: var(--ds-sidebar-marker-color, var(--ds-accent));
+  forced-color-adjust: var(--ds-sidebar-marker-color-adjust, auto);
   border-radius: 4px;
+}
+@media (forced-colors: active) {
+  :where(.ds-settings) .sidebar {
+    --ds-sidebar-marker-color: Highlight;
+    --ds-sidebar-marker-color-adjust: none;
+  }
 }
 :where(.ds-settings) .sidebar-icon {
   display: inline-flex;

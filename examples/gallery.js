@@ -1,8 +1,10 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-const links = [...document.querySelectorAll('.sidebar-item')];
-const categories = links.filter(link => link.closest('.sidebar-primary'));
+const links = [...document.querySelectorAll('.sidebar a.sidebar-item')];
+const destinations = new Map(links.map(link => [link, byId(link.hash.slice(1))]));
+const pages = [...document.querySelectorAll('.ds-page')];
+const categories = links.filter(link => link.closest('.sidebar-primary') && destinations.get(link).matches('.ds-page'));
 const themeOptions = [...byId('theme-options').querySelectorAll('input')];
 function applyTheme(option) {
   option.checked = true;
@@ -10,27 +12,38 @@ function applyTheme(option) {
 }
 byId('theme-options').addEventListener('change', event => applyTheme(event.target));
 applyTheme(themeOptions.find(option => option.checked));
+
+const sidebar = DesktopUIKit.bindSidebar(document.querySelector('.sidebar'), {
+  narrowQuery: '(max-width: 620px)',
+  tooltips: DesktopUIKit
+});
+let navigationMode = 'side';
 const menuBar = DesktopUIKit.createMenuBar({
   label: '图库菜单',
   menus: [
     { label: '分类', items: () => categories.map(link => ({
       label: link.querySelector('.sidebar-label').textContent,
-      checked: link.hasAttribute('aria-current'),
+      checked: !destinations.get(link).hidden,
       onSelect: () => link.click()
     })) },
     { label: '主题', items: () => themeOptions.map(option => ({
       label: option.labels[0].textContent,
       checked: option.checked,
       onSelect: () => applyTheme(option)
+    })) },
+    { label: '导航布局', items: () => [
+      { label: '侧边导航', mode: 'side' }, { label: '顶部导航', mode: 'top' }
+    ].map(({ label, mode }) => ({
+      label,
+      checked: mode === navigationMode,
+      onSelect: () => {
+        sidebar.setMode(mode);
+        navigationMode = mode;
+      }
     })) }
   ]
 });
 byId('gallery-menu').replaceWith(menuBar);
-
-const sidebar = DesktopUIKit.bindSidebar(document.querySelector('.sidebar'), {
-  narrowQuery: '(max-width: 620px)',
-  tooltips: DesktopUIKit
-});
 
 const aboutDot = document.querySelector('.sidebar-item[href="#about"] .sidebar-notification-dot');
 byId('about-notification-toggle').addEventListener('change', event => {
@@ -233,9 +246,11 @@ function showPanel(focusHeading = false) {
   menuBar.close();
   previewMenu.close();
   const current = links.find(link => link.hash === location.hash) || links[0];
-  const index = categories.indexOf(current);
+  const destination = destinations.get(current);
+  const page = destination.closest('.ds-page');
+  const index = categories.findIndex(link => destinations.get(link) === page);
+  for (const panel of pages) panel.hidden = panel !== page;
   for (const link of links) {
-    byId(link.hash.slice(1)).hidden = link !== current;
     if (link === current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -246,11 +261,12 @@ function showPanel(focusHeading = false) {
     byId('page-status').textContent = `第 ${index + 1} 类，共 ${categories.length} 类`;
   }
   document.querySelector('.content').scrollTop = 0;
-  const heading = byId(current.hash.slice(1)).querySelector('h1');
+  const heading = destination === page ? page.querySelector('h1') : destination;
+  if (destination !== page) heading.scrollIntoView({ block: 'start' });
   if (focusHeading) heading.focus({ preventScroll: true });
 }
 function moveCategory(offset) {
-  const index = categories.findIndex(link => link.hasAttribute('aria-current'));
+  const index = categories.findIndex(link => !destinations.get(link).hidden);
   categories[index + offset]?.click();
 }
 byId('previous').addEventListener('click', () => moveCategory(-1));

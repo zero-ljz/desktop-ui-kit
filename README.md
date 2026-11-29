@@ -6,7 +6,7 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 在仓库根目录运行 `npm run build`，然后用浏览器打开 `examples/gallery.html`。构建脚本只用 Node.js 内置模块。它把 `src/palette.json` 中的浅色和深色值、排版规则和组件样式合成一个可离线分发的文件 `dist/ui.css`。
 
-示例是一个可离线打开的交互式控件图库，分为「按钮与操作」「文本与数值」「选择控件」「标签页」「列表与折叠」「菜单与反馈」。使用侧栏或底部的「上一类」「下一类」浏览示例，顶部的「主题」菜单可切换浅色、深色或跟随系统。分类地址可直接打开，切换分类时会保留本次试用的控件状态。
+示例是一个可离线打开的交互式控件图库，分为「按钮与操作」「文本与数值」「选择控件」「标签页」「列表与折叠」「菜单与反馈」。使用导航栏或底部的「上一类」「下一类」浏览示例。顶部的「主题」菜单可切换配色，「导航布局」菜单可切换侧边导航和顶部导航。分类地址可直接打开，切换分类时会保留本次试用的控件状态。
 
 ## 在应用中使用
 
@@ -52,7 +52,25 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 });
 ```
 
-宽窗展开时内容区随侧栏移动。窄窗展开时侧栏覆盖内容区，点击导航项、点击外部、按 Esc 或将焦点移出侧栏都可收起。Esc 会将焦点送回展开按钮。宽度分别由 `--ds-sidebar-width`（默认 200px）和 `--ds-sidebar-compact-width`（默认 48px）控制，宽度过渡默认 250ms，并跟随系统的减少动态效果偏好。可用 `expandLabel` 和 `collapseLabel` 设置按钮名称。传入 `tooltips` 可显示图标提示；离线示例通过 `DesktopUIKit.bindSidebar` 调用同一接口。侧栏包含 `.sidebar-primary` 时，绑定后会用右缘的自绘滚动条替代原生滚动条：可拖动滑块或点击轨道跳转，不可滚动时自动隐藏。程序切页时可调用 `navigation.closeOverlay()`，卸载侧栏时调用 `navigation.destroy()`。
+宽窗展开时内容区随侧栏移动。窄窗展开时侧栏覆盖内容区，点击导航项、点击外部、按 Esc 或将焦点移出侧栏都可收起。覆盖侧栏打开时拉宽窗口，跨过 `narrowQuery` 的断点后会直接切为常规展开。Esc 会将焦点送回展开按钮。宽度分别由 `--ds-sidebar-width`（默认 200px）和 `--ds-sidebar-compact-width`（默认 48px）控制，宽度过渡默认 250ms，并跟随系统的减少动态效果偏好。可用 `expandLabel` 和 `collapseLabel` 设置按钮名称。传入 `tooltips` 可显示图标提示；离线示例通过 `DesktopUIKit.bindSidebar` 调用同一接口。侧栏包含 `.sidebar-primary` 时，绑定后会用右缘的自绘滚动条替代原生滚动条：可拖动滑块或点击轨道跳转，不可滚动时自动隐藏。程序切页时可调用 `navigation.closeOverlay()`，卸载侧栏时调用 `navigation.destroy()`。
+
+默认使用侧边导航。通过 `navigation.setMode('top')` 随时切换到顶部，通过 `navigation.setMode('side')` 切回侧边，也可以用 `bindSidebar` 的 `mode` 选项指定初始布局。顶部模式隐藏 `.sidebar-toggle`，在最左边显示原有的 `.sidebar-title`，接着排列 `.sidebar-primary`，并把原来的底部区域 `.sidebar-secondary` 放在右侧。应用图标可用 `.sidebar-title` 内的 `<img>` 或 `.sidebar-icon`，长标题会用省略号收尾。右侧带图标的入口仅显示图标，文字仍可被辅助技术读取。
+
+把 `.sidebar-item`、`.sidebar-group-label` 和 `.sidebar-branch` 直接放在 `.sidebar-primary` 下。顶部空间不足时，末尾放不下的项移入「⋯」菜单，空间足够时按原顺序移回。切换布局和调整宽度都会沿用原有导航项及其选中状态。可用 `moreLabel` 自定义「⋯」按钮的可访问名称。菜单支持 Tab 浏览和 Esc 关闭，也可用 `navigation.closeOverlay()` 主动关闭。
+
+用 `.sidebar-branch` 创建一级分组，在其 `.sidebar-subnav` 中放置二级导航项。按钮的 `aria-controls` 指向同组 `.sidebar-subnav` 的 `id`，`aria-expanded` 和 `hidden` 控制初始状态。侧边导航和「⋯」菜单中的分组就地展开，顶部栏中的分组打开下拉。顶部栏中含有当前子项的分组收起时，下方会显示强调色短线。打开下拉后，选中标记显示在当前子项上。
+
+```html
+<div class="sidebar-branch">
+  <button type="button" class="sidebar-item sidebar-branch-toggle"
+          aria-expanded="false" aria-controls="account-nav">
+    <span class="sidebar-label">账户</span>
+  </button>
+  <div class="sidebar-subnav" id="account-nav" hidden>
+    <a class="sidebar-item" href="#profile"><span class="sidebar-label">个人资料</span></a>
+  </div>
+</div>
+```
 
 给每个页面的内容面板加上 `class="ds-page"`。导航时隐藏旧面板、显示新面板（例如切换 `hidden` 属性），新页面就会在 250ms 内从下方 10px 淡入。系统启用“减少动态效果”时直接显示内容。
 
