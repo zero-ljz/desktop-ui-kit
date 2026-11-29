@@ -11,8 +11,8 @@
 :where(.ds-settings) .pivot > [role="tablist"] > [role="tab"] {
   position: relative;
   flex: none;
-  min-height: 48px;
-  padding: 0 12px;
+  min-height: calc(48px - var(--ds-density-spacing) * 3);
+  padding: 0 calc(12px - var(--ds-density-spacing));
   border: 0;
   background: transparent;
   color: var(--ds-text-secondary);
@@ -37,7 +37,7 @@
 :where(.ds-settings) .pivot > [role="tablist"] > [aria-selected="true"]::after,
 :where(.ds-settings) .pivot > [role="tablist"] > [role="tab"] > .pivot-indicator {
   position: absolute;
-  inset-inline: 12px;
+  inset-inline: calc(12px - var(--ds-density-spacing));
   bottom: 2px;
   height: 3px;
   border-radius: 1.5px;
@@ -59,7 +59,7 @@
   border-radius: var(--ds-radius-sm);
 }
 :where(.ds-settings) .pivot > [role="tabpanel"] {
-  margin: 12px 12px 0;
+  margin: calc(12px - var(--ds-density-spacing)) calc(12px - var(--ds-density-spacing)) 0;
 }
 @media (forced-colors: active) {
   :where(.ds-settings) .pivot > [role="tablist"] > [aria-selected="true"]::after,

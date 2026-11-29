@@ -6,7 +6,7 @@
   width: max-content;
   z-index: 1200;
   max-width: min(280px, calc(100vw - 16px));
-  padding: 6px 9px;
+  padding: calc(6px - var(--ds-density-spacing)) calc(9px - var(--ds-density-spacing));
   border: 1px solid var(--ds-border-hover);
   border-radius: var(--ds-radius-sm);
   color: var(--ds-text-primary);

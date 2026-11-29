@@ -3,9 +3,13 @@ let nextDialogId = 0;
 function showModal({
   title = '提示', message, type = 'alert', defaultValue = '',
   okLabel = '确定', cancelLabel = '取消',
-  root = document.activeElement?.closest('.ds-settings') || document.querySelector('.ds-settings')
+  root
 }) {
-  const host = root && root !== document.documentElement ? root : document.body;
+  const active = document.activeElement;
+  const activeRoot = active?.closest('.ds-settings');
+  const appRoot = root === undefined ? activeRoot || document.querySelector('.ds-settings') : root;
+  const host = appRoot && appRoot !== document.documentElement ? appRoot : document.body;
+  const densitySource = root === undefined && activeRoot ? active : host;
   const dialog = document.createElement('dialog');
   dialog.className = 'ds-dialog';
   const id = 'ds-dialog-' + ++nextDialogId;
@@ -71,7 +75,9 @@ function showModal({
   });
 
   return new Promise((resolve, reject) => {
+    const stopDensity = followOverlayDensity(dialog, densitySource);
     dialog.addEventListener('close', () => {
+      stopDensity();
       const accepted = dialog.returnValue === 'accept';
       dialog.remove();
       if (input) resolve(accepted ? input.value : null);
@@ -82,6 +88,7 @@ function showModal({
       dialog.showModal();
       input?.select();
     } catch (error) {
+      stopDensity();
       dialog.remove();
       reject(error);
     }

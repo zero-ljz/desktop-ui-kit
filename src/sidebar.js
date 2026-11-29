@@ -350,6 +350,8 @@ function createSidebarBranches(primary, signal, revealCompact, updateScrollbar, 
   const sideExpanded = new Map();
   let mode = 'side';
   let flyout;
+  let stopFlyoutDensity;
+  const flyoutResizes = new ResizeObserver(position);
 
   function branchParts(branch) {
     if (branch?.parentNode !== primary && !branch?.parentElement?.matches('.sidebar-overflow')) return;
@@ -376,6 +378,9 @@ function createSidebarBranches(primary, signal, revealCompact, updateScrollbar, 
     if (!flyout) return;
     const parts = flyout;
     flyout = undefined;
+    stopFlyoutDensity?.();
+    stopFlyoutDensity = null;
+    flyoutResizes.disconnect();
     const hadFocus = parts.panel.contains(document.activeElement);
     parts.panel.hidePopover?.();
     parts.panel.removeAttribute('popover');
@@ -402,6 +407,8 @@ function createSidebarBranches(primary, signal, revealCompact, updateScrollbar, 
         parts.panel.showPopover();
       }
       position();
+      stopFlyoutDensity = watchViewDensity(parts.trigger, position);
+      flyoutResizes.observe(parts.panel);
       firstSidebarEntry(parts.panel)?.focus();
     } else {
       const wasCompact = mode === 'side' && revealCompact();
@@ -603,6 +610,7 @@ function createSidebarOverflow(primary, label, signal, prepareMove, motion) {
   }
 
   const resizes = new ResizeObserver(schedule);
+  let stopDensity;
   const popupResizes = new ResizeObserver(position);
   const mutations = new MutationObserver(records => {
     // Positioning the popover changes its inline style and doesn't affect item widths.
@@ -635,6 +643,7 @@ function createSidebarOverflow(primary, label, signal, prepareMove, motion) {
       enabled = true;
       layout();
       resizes.observe(primary);
+      stopDensity = watchViewDensity(primary, schedule);
       popupResizes.observe(popup);
       mutations.observe(primary, { attributes: true, childList: true, characterData: true, subtree: true });
     },
@@ -643,6 +652,7 @@ function createSidebarOverflow(primary, label, signal, prepareMove, motion) {
       cancelAnimationFrame(frame);
       frame = 0;
       resizes.disconnect();
+      stopDensity?.();
       popupResizes.disconnect();
       mutations.disconnect();
       const focused = popup.contains(document.activeElement) ? document.activeElement : null;
@@ -690,6 +700,9 @@ function createSidebarScrollbar(sidebar, primary, signal) {
   primary.addEventListener('transitionend', update, { signal });
   const observer = new ResizeObserver(update);
   observer.observe(primary);
+  const stopDensity = watchViewDensity(primary, update);
+  const itemDensity = new MutationObserver(update);
+  itemDensity.observe(primary, { subtree: true, attributeFilter: ['data-density'] });
 
   scrollbar.addEventListener('pointerdown', event => {
     if (event.target === thumb) return;
@@ -733,6 +746,8 @@ function createSidebarScrollbar(sidebar, primary, signal) {
     destroy() {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
+      stopDensity();
+      itemDensity.disconnect();
       scrollbar.remove();
     }
   };

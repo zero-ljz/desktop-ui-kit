@@ -4,7 +4,9 @@ function showToast(message, { root, duration = 3000 } = {}) {
   const text = String(message ?? '').trim();
   if (!text) return;
 
-  const host = root || document.activeElement?.closest('.ds-settings') ||
+  const active = document.activeElement;
+  const activeRoot = active?.closest('.ds-settings');
+  const host = root || activeRoot ||
     document.querySelector('.ds-settings') || document.body;
   const doc = host.ownerDocument;
   const view = doc.defaultView;
@@ -20,6 +22,8 @@ function showToast(message, { root, duration = 3000 } = {}) {
 
   view.clearTimeout(toast.timeout);
   view.cancelAnimationFrame(toast.frame);
+  toast.stopDensity?.();
+  toast.stopDensity = followOverlayDensity(toast.status, root || (activeRoot ? active : host));
   toast.status.replaceChildren();
   if (toast.status.parentNode !== host) host.append(toast.status);
 
@@ -31,7 +35,11 @@ function showToast(message, { root, duration = 3000 } = {}) {
       bubble.className = 'ds-toast-message';
       bubble.textContent = text;
       toast.status.append(bubble);
-      toast.timeout = view.setTimeout(() => toast.status.replaceChildren(), delay);
+      toast.timeout = view.setTimeout(() => {
+        toast.stopDensity();
+        toast.stopDensity = null;
+        toast.status.replaceChildren();
+      }, delay);
     });
   });
 }

@@ -9,6 +9,7 @@ let showTimer = 0;
 let hideTimer = 0;
 let lastHiddenAt = 0;
 let listenersReady = false;
+let stopTooltipDensity;
 
 function ensureTooltip(target) {
   if (!tooltip) {
@@ -94,6 +95,7 @@ function showNow(target) {
   if (!text) return;
   const config = tooltipConfigs.get(target);
   const popup = ensureTooltip(target);
+  stopTooltipDensity = followOverlayDensity(popup, target, () => positionTooltip(target, config.placement));
   popup.textContent = text;
   popup.dataset.placement = config.placement;
   popup.classList.add('is-measuring');
@@ -112,6 +114,8 @@ function hideNow() {
   hideTimer = 0;
   pendingTarget = null;
   if (!activeTarget) return;
+  stopTooltipDensity();
+  stopTooltipDensity = null;
   setDescribedBy(activeTarget, false);
   activeTarget = null;
   tooltip.classList.remove('is-visible', 'is-measuring');

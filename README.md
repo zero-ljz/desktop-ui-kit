@@ -6,7 +6,7 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 在仓库根目录运行 `npm run build`，然后用浏览器打开 `examples/gallery.html`。构建脚本只用 Node.js 内置模块。它把 `src/palette.json` 中的浅色和深色值、排版规则和组件样式合成一个可离线分发的文件 `dist/ui.css`。
 
-示例是一个可离线打开的交互式控件图库，分为「按钮与操作」「文本与数值」「选择控件」「标签页」「列表与折叠」「菜单与反馈」。使用导航栏或底部的「上一类」「下一类」浏览示例。顶部的「主题」菜单可切换配色，「导航布局」菜单可切换侧边导航和顶部导航。分类地址可直接打开，切换分类时会保留本次试用的控件状态。
+示例是一个可离线打开的交互式控件图库，分为「按钮与操作」「文本与数值」「选择控件」「标签页」「列表与折叠」「菜单与反馈」。使用导航栏或底部的「上一类」「下一类」浏览示例。顶部的「主题」菜单可切换配色，「密度」菜单可切换默认与紧凑视图，「导航布局」菜单可切换侧边导航和顶部导航。分类地址可直接打开，切换分类时会保留本次试用的控件状态。
 
 ## 在应用中使用
 
@@ -79,6 +79,14 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 给每个页面的内容面板加上 `class="ds-page"`。导航时隐藏旧面板、显示新面板（例如切换 `hidden` 属性），新页面就会在 250ms 内从下方 10px 淡入。系统启用“减少动态效果”时直接显示内容。
 
 要让保存提示悬浮在内容区右下角，给同级页脚加上 `class="action-bar action-bar-floating"`。浮条最宽 520px，内容区空间不足时自动缩窄。窗口宽度降到 900px 及以下时，浮条靠右留出 28px。使用悬浮布局时，给滚动内容底部留出浮条的空间，方便操作最后一项设置。
+
+## 视图密度
+
+在 `.ds-settings` 根元素或内部容器上设置 `data-density="compact"`，可启用紧凑档。根元素省略属性时使用默认尺寸。嵌套容器继承上一级密度，可以用 `data-density="default"` 恢复局部区域的默认尺寸。宿主应用可通过更新容器的 `dataset.density` 切换，并按需保存选择。
+
+密度会调整导航、操作栏、表单控件、列表、标签页、菜单和反馈组件的留白与行高。紧凑档下，标准单行控件的最小高度为 `2rem`，管理列表行为 `44px`，折叠组标题为 `48px`。多行内容仍可撑高行，文字沿用组件的字号。独立的 `.settings-expander-compact` 可用于紧凑折叠组标题。
+
+菜单、工具提示和绑定的浮出面板跟随触发区域的密度，浮出面板可用自己的 `data-density` 指定档位。消息框和轻提示跟随调用时的焦点区域。`showModal` 和 `showToast` 也接受 `root`，可指定挂载容器并沿用该容器的密度。切换密度后，打开的弹层会更新尺寸，需要跟随触发元素的弹层会重新定位。
 
 ## 按钮
 
@@ -254,15 +262,16 @@ pivot.setValue('alerts');
 import { createMenuBar, bindContextMenu } from 'desktop-ui-kit/menu';
 
 let showGrid = true;
-let density = 'comfortable';
+const densityScope = document.querySelector('.ds-settings');
 const items = () => [
   { label: '保存', icon: '↓', shortcut: 'Ctrl+S', onSelect: () => console.log('保存') },
   { type: 'separator' },
   { type: 'checkbox', label: '显示网格', checked: showGrid,
     onSelect: checked => { showGrid = checked; } },
   { label: '视图密度', items: () => [
-    { type: 'radio-group', value: density, onChange: value => { density = value; },
-      items: [{ label: '紧凑', value: 'compact' }, { label: '宽松', value: 'comfortable' }] }
+    { type: 'radio-group', value: densityScope.dataset.density ?? 'default',
+      onChange: value => { densityScope.dataset.density = value; },
+      items: [{ label: '默认', value: 'default' }, { label: '紧凑', value: 'compact' }] }
   ] },
   { label: '重命名', shortcut: 'F2', disabled: true }
 ];

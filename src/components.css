@@ -1,11 +1,11 @@
 :where(.ds-settings) .section-wrapper {
-  margin-bottom: 20px;
+  margin-bottom: calc(20px - var(--ds-density-spacing) * 2);
 }
 :where(.ds-settings) .section-title {
   font-family: var(--ds-font-display);
   font-size: 1.1rem;
   font-weight: 600;
-  margin: 0 0 10px;
+  margin: 0 0 calc(10px - var(--ds-density-spacing));
   color: var(--ds-text-primary);
   padding-left: 4px;
 }
@@ -19,15 +19,15 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  row-gap: 8px;
-  padding: 12px 16px;
+  row-gap: var(--ds-setting-row-gap);
+  padding: var(--ds-setting-padding-block) 16px;
   border-bottom: 1px solid var(--ds-border);
 }
 :where(.ds-settings) .setting-row:last-child {
   border-bottom: none;
 }
 :where(.ds-settings) .setting-content {
-  padding: 12px 16px;
+  padding: var(--ds-setting-padding-block) 16px;
 }
 :where(.ds-settings) .setting-info {
   flex: 1 1 12rem;
@@ -51,7 +51,7 @@
   flex-wrap: wrap;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px - var(--ds-density-spacing));
 }
 
 /* WinUI-style settings expander */
@@ -73,8 +73,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 64px;
-  padding: 14px 20px;
+  min-height: var(--ds-expander-header-min-height);
+  padding: var(--ds-expander-header-padding-block) 20px;
   border-radius: calc(var(--ds-radius-md) - 1px);
   cursor: pointer;
   list-style: none;
@@ -113,7 +113,7 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14px - var(--ds-density-spacing));
 }
 :where(.ds-settings) .settings-expander-chevron {
   flex: 0 0 auto;
@@ -179,8 +179,8 @@
 :where(.ds-settings) .winui-checkbox-option {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px 20px 16px 54px;
+  gap: calc(12px - var(--ds-density-spacing));
+  padding: calc(16px - var(--ds-density-spacing) * 2) 20px calc(16px - var(--ds-density-spacing) * 2) 54px;
   cursor: pointer;
 }
 :where(.ds-settings) :is(.winui-checkbox, .multi-select-check) {
@@ -314,7 +314,7 @@
 /* Standard single-line control size */
 :where(.ds-settings) :is(.btn, .select-trigger, .color-swatch),
 :where(.ds-settings) input.input-text {
-  min-height: 2.25rem;
+  min-height: var(--ds-control-min-height);
 }
 
 /* Button */
@@ -322,7 +322,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 16px;
+  padding: calc(5px - var(--ds-density-spacing)) calc(16px - var(--ds-density-spacing));
   border-radius: 4px; /* WinUI 3 radius */
   font-size: 0.9rem;
   font-weight: 500;
@@ -365,8 +365,8 @@
   border-color: transparent;
 }
 :where(.ds-settings) .btn-icon {
-  inline-size: 2.25rem;
-  min-inline-size: 2.25rem;
+  inline-size: var(--ds-control-min-height);
+  min-inline-size: var(--ds-control-min-height);
   padding: 0;
 }
 :where(.ds-settings) .btn-primary {
@@ -412,7 +412,7 @@
   border: 1px solid var(--ds-border);
   border-bottom-color: transparent;
   color: var(--ds-text-primary);
-  padding: 6px 12px;
+  padding: calc(6px - var(--ds-density-spacing)) calc(12px - var(--ds-density-spacing));
   border-radius: var(--ds-radius-sm);
   outline: none;
   transition:
@@ -421,10 +421,10 @@
     background-size var(--ds-transition-fast);
 }
 :where(.ds-settings) input.input-text {
-  padding-block: 5px;
+  padding-block: calc(5px - var(--ds-density-spacing));
 }
 :where(.ds-settings) input.input-text:is([type="date"], [type="time"]) {
-  padding-block: 4px;
+  padding-block: calc(4px - var(--ds-density-spacing) * 0.5);
 }
 :where(.ds-settings) :is(.input-text, .select-box, .number-stepper):hover {
   background-color: var(--ds-bg-surface-hover);
@@ -514,7 +514,7 @@
 }
 :where(.ds-settings) .search-clear {
   position: absolute;
-  inset-block: 3px;
+  inset-block: calc(3px - var(--ds-density-spacing) * 0.5);
   inset-inline-end: 3px;
   width: 30px;
   display: grid;
@@ -568,13 +568,13 @@
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: calc(8px - var(--ds-density-spacing));
 }
 :where(.ds-settings) .tag-field {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 2.75rem;
+  height: calc(var(--ds-control-min-height) + .5rem);
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px 6px;
@@ -596,7 +596,7 @@
 :where(.ds-settings) .tag-remove {
   min-height: 0;
   white-space: nowrap;
-  padding: 2px 8px;
+  padding: 2px calc(8px - var(--ds-density-spacing));
   background: var(--ds-accent-surface);
   border-color: var(--ds-accent-border);
 }
@@ -623,13 +623,13 @@
   background-color: var(--ds-bg-surface);
   border: 1px solid var(--ds-border);
   color: var(--ds-text-primary);
-  padding: 5px 12px;
+  padding: calc(5px - var(--ds-density-spacing)) calc(12px - var(--ds-density-spacing));
   border-radius: var(--ds-radius-sm);
   cursor: pointer;
   transition:
     background-color var(--ds-transition-fast),
     border-color var(--ds-transition-fast);
-  gap: 8px;
+  gap: calc(8px - var(--ds-density-spacing));
   width: 100%;
   font: inherit;
   text-align: left;
@@ -648,7 +648,7 @@
 }
 :where(.ds-settings) .editable-select-toggle {
   position: absolute;
-  inset-block: 3px;
+  inset-block: calc(3px - var(--ds-density-spacing) * 0.5);
   inset-inline-end: 3px;
   width: 30px;
   display: grid;
@@ -699,7 +699,7 @@
   visibility: hidden;
   transform: translateY(-4px);
   transition: opacity var(--ds-transition-fast), transform var(--ds-transition-fast);
-  padding: 4px;
+  padding: calc(4px - var(--ds-density-spacing) * 0.5);
 }
 :where(.ds-settings) .custom-select.open .select-dropdown {
   opacity: 1;
@@ -713,7 +713,7 @@
 }
 :where(.ds-settings) .custom-select.open.open-upward .select-dropdown { transform: translateY(0); }
 :where(.ds-settings) .select-option {
-  padding: 8px 12px;
+  padding: calc(8px - var(--ds-density-spacing)) calc(12px - var(--ds-density-spacing));
   margin-bottom: 2px;
   border-radius: var(--ds-radius-sm);
   cursor: pointer;
@@ -770,7 +770,7 @@
 :where(.ds-settings) .multi-select .select-dropdown {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4px - var(--ds-density-spacing) * 0.5);
   width: 100%;
   overflow: hidden;
 }
@@ -785,13 +785,13 @@
   overscroll-behavior: contain;
 }
 :where(.ds-settings) .multi-select-option {
-  gap: 10px;
-  padding: 6px 8px;
+  gap: calc(10px - var(--ds-density-spacing));
+  padding: calc(6px - var(--ds-density-spacing)) calc(8px - var(--ds-density-spacing));
   white-space: normal;
   overflow-wrap: anywhere;
 }
 :where(.ds-settings) .multi-select-empty {
-  padding: 6px 8px;
+  padding: calc(6px - var(--ds-density-spacing)) calc(8px - var(--ds-density-spacing));
   color: var(--ds-text-secondary);
   font-size: .85rem;
 }
@@ -800,10 +800,10 @@
 :where(.ds-settings) .number-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(4px - var(--ds-density-spacing) * 0.5);
   inline-size: max-content;
-  min-height: 32px;
-  padding: 3px;
+  min-height: calc(32px - var(--ds-density-spacing) * 2);
+  padding: calc(3px - var(--ds-density-spacing));
   border-radius: var(--ds-radius-sm);
   font-size: 14px;
   line-height: 20px;
@@ -853,7 +853,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: 32px;
+  inline-size: calc(32px - var(--ds-density-spacing) * 2);
   align-self: stretch;
   min-height: 24px;
   padding: 0;
@@ -894,7 +894,7 @@
 :where(.ds-settings) .slider-container {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(12px - var(--ds-density-spacing));
 }
 :where(.ds-settings) .slider-container.disabled {
   opacity: 0.5;
@@ -953,7 +953,7 @@
 }
 :where(.ds-settings) .progress-bar-display {
   display: grid;
-  gap: 4px;
+  gap: calc(4px - var(--ds-density-spacing) * 0.5);
 }
 :where(.ds-settings) .progress-bar-display:where(:has(> .progress-bar[value]:not([hidden]))) > .progress-percentage {
   display: block;
@@ -1095,8 +1095,8 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 32px;
-  padding: 5px 11px 6px;
+  min-height: calc(32px - var(--ds-density-spacing) * 2);
+  padding: calc(5px - var(--ds-density-spacing)) calc(11px - var(--ds-density-spacing)) calc(6px - var(--ds-density-spacing));
   border: 1px solid transparent;
   border-radius: var(--ds-radius-sm);
   color: var(--ds-text-primary);
@@ -1143,12 +1143,12 @@
 :where(.ds-settings) .radio-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: calc(16px - var(--ds-density-spacing) * 2);
 }
 :where(.ds-settings) .radio-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(6px - var(--ds-density-spacing));
   cursor: pointer;
   font-size: 0.9rem;
 }

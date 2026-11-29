@@ -114,10 +114,13 @@ function createSelect({ options = [], value = options[0]?.value, id, labelledBy,
 
   // An outside click, a second control, or Escape can cancel a pending async refresh.
   let revision = 0;
+  let stopDensity;
   function close() {
     revision++;
     if (activeSelect === container) activeSelect = null;
     window.removeEventListener('resize', positionList);
+    stopDensity?.();
+    stopDensity = null;
     document.removeEventListener('pointerdown', onOutside, true);
     container.classList.remove('open', 'open-upward');
     trigger.setAttribute('aria-expanded', 'false');
@@ -156,6 +159,7 @@ function createSelect({ options = [], value = options[0]?.value, id, labelledBy,
     container.classList.add('open');
     trigger.setAttribute('aria-expanded', 'true');
     window.addEventListener('resize', positionList);
+    stopDensity = watchViewDensity(trigger, positionList);
     focusInitialOption(key);
   }
 
@@ -312,11 +316,14 @@ function createMultiSelect({ options = [], values = [], id, labelledBy, placehol
   function outside(event) {
     if (!container.contains(event.target)) close();
   }
+  let stopDensity;
   function close() {
     if (activeSelect !== container) return;
     activeSelect = null;
     document.removeEventListener('pointerdown', outside, true);
     window.removeEventListener('resize', position);
+    stopDensity?.();
+    stopDensity = null;
     if (panel.contains(document.activeElement)) trigger.focus({ preventScroll: true });
     container.classList.remove('open', 'open-upward');
     trigger.setAttribute('aria-expanded', 'false');
@@ -334,6 +341,7 @@ function createMultiSelect({ options = [], values = [], id, labelledBy, placehol
     search.focus({ preventScroll: true });
     document.addEventListener('pointerdown', outside, true);
     window.addEventListener('resize', position);
+    stopDensity = watchViewDensity(trigger, position);
   }
 
   trigger.addEventListener('click', () => {
@@ -462,6 +470,7 @@ function bindEditableSelect(input, { options = [], label = '预设选项' } = {}
   function position() {
     positionSelectList(container, input, list);
   }
+  let stopDensity;
   function outside(event) {
     if (!container.contains(event.target)) close();
   }
@@ -469,6 +478,8 @@ function bindEditableSelect(input, { options = [], label = '预设选项' } = {}
     if (activeSelect === control) activeSelect = null;
     document.removeEventListener('pointerdown', outside, true);
     window.removeEventListener('resize', position);
+    stopDensity?.();
+    stopDensity = null;
     highlight(-1);
     container.classList.remove('open', 'open-upward');
     input.setAttribute('aria-expanded', 'false');
@@ -507,6 +518,7 @@ function bindEditableSelect(input, { options = [], label = '预设选项' } = {}
     if (selectedIndex >= 0) scrollToSelectOption(list, list.children[selectedIndex]);
     else list.scrollTop = 0;
     window.addEventListener('resize', position);
+    stopDensity ??= watchViewDensity(input, position);
     document.addEventListener('pointerdown', outside, true);
   }
 

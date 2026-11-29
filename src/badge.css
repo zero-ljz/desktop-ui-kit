@@ -4,7 +4,7 @@
   display: inline-block;
   min-inline-size: 1.375rem;
   max-inline-size: 100%;
-  padding: .125rem .375rem;
+  padding: calc(.125rem - var(--ds-density-badge-inset)) calc(.375rem - var(--ds-density-badge-inset));
   border: 1px solid color-mix(in srgb, var(--ds-badge-color) 32%, transparent);
   border-radius: 999px;
   background: var(--ds-badge-surface);

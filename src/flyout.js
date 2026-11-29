@@ -81,6 +81,7 @@ function bindFlyout(trigger, panel, { placement = 'bottom' } = {}) {
   const restorePanel = saveFlyoutAttributes(panel, ['id', 'role', 'tabindex', 'popover']);
   const hadFlyoutClass = panel.classList.contains('ds-flyout');
   let openEvents;
+  let stopDensity;
   if (!Object.hasOwn(flyoutOpposites, placement)) placement = 'bottom';
   if (!panel.id) {
     let id;
@@ -123,6 +124,8 @@ function bindFlyout(trigger, panel, { placement = 'bottom' } = {}) {
     const hadFocus = panel.contains(focused) || ownsMenu(focused?.closest('.ds-menu-flyout'));
     openEvents.abort();
     openEvents = null;
+    stopDensity();
+    delete panel.dataset.dsOverlayDensity;
     sizes?.disconnect();
     visibility?.disconnect();
     visibility?.takeRecords();
@@ -146,6 +149,7 @@ function bindFlyout(trigger, panel, { placement = 'bottom' } = {}) {
   function open() {
     if (signal.aborted || openEvents || !panel.isConnected || !trigger.getClientRects().length || trigger.matches(':disabled')) return;
     openEvents = new AbortController();
+    stopDensity = followOverlayDensity(panel, trigger, position);
     panel.hidden = false;
     if (nativePopover) panel.showPopover({ source: trigger });
     position();

@@ -1,10 +1,11 @@
 :where(.ds-settings) .ds-dialog {
+  --ds-dialog-padding: calc(24px - var(--ds-density-spacing) * 3);
   width: 448px;
   max-width: calc(100% - 48px);
   max-height: calc(100% - 32px);
   overflow: auto;
   margin: auto;
-  padding: 24px;
+  padding: var(--ds-dialog-padding);
   background: var(--ds-bg-elevated);
   color: var(--ds-text-primary);
   border: 1px solid var(--ds-border);
@@ -15,28 +16,28 @@
 }
 :where(.ds-settings) .ds-dialog::backdrop { background: rgb(0 0 0 / 40%); }
 :where(.ds-settings) .ds-dialog-title {
-  margin: 0 0 12px;
+  margin: 0 0 calc(12px - var(--ds-density-spacing));
   font-size: 20px;
   line-height: 28px;
   font-weight: 600;
 }
 :where(.ds-settings) .ds-dialog-message {
-  margin: 0 0 24px;
+  margin: 0 0 calc(24px - var(--ds-density-spacing) * 2);
   font-size: 14px;
   line-height: 20px;
   white-space: pre-wrap;
 }
 :where(.ds-settings) .ds-dialog > .input-text {
   width: 100%;
-  margin: 12px 0 24px;
+  margin: calc(12px - var(--ds-density-spacing)) 0 calc(24px - var(--ds-density-spacing) * 2);
 }
 :where(.ds-settings) .ds-dialog-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 -24px -24px;
-  padding: 24px;
+  gap: calc(8px - var(--ds-density-spacing));
+  margin: 0 calc(-1 * var(--ds-dialog-padding)) calc(-1 * var(--ds-dialog-padding));
+  padding: var(--ds-dialog-padding);
   background: var(--ds-bg-dialog-actions);
   border-top: 1px solid var(--ds-border);
 }

@@ -8,7 +8,7 @@
   max-width: min(22rem, calc(100% - 16px), var(--ds-flyout-max-width));
   max-height: min(calc(100% - 16px), var(--ds-flyout-max-height));
   margin: 0;
-  padding: 16px;
+  padding: calc(16px - var(--ds-density-spacing) * 2);
   overflow: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
@@ -31,7 +31,7 @@
 }
 
 :where(.ds-settings) .ds-flyout-content {
-  margin: 6px 0 0;
+  margin: calc(6px - var(--ds-density-spacing) * 0.5) 0 0;
   color: var(--ds-text-secondary);
   font-size: .85rem;
 }
@@ -40,8 +40,8 @@
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  gap: calc(8px - var(--ds-density-spacing));
+  margin-top: calc(12px - var(--ds-density-spacing));
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -18,8 +18,8 @@
 }
 
 :where(.ds-settings) .ds-menu-heading {
-  padding: 5px 12px;
-  min-height: 32px;
+  padding: calc(5px - var(--ds-density-spacing)) calc(12px - var(--ds-density-spacing));
+  min-height: calc(32px - var(--ds-density-spacing) * 2);
 }
 
 :where(.ds-settings) :is(.ds-menu-heading:hover, .ds-menu-item:focus, :is(.ds-menu-heading, .ds-menu-item)[aria-expanded="true"]) {
@@ -36,7 +36,7 @@
   inset: auto;
   z-index: 1000;
   margin: 0;
-  padding: 4px;
+  padding: calc(4px - var(--ds-density-spacing) * 0.5);
   width: max-content;
   min-width: min(168px, calc(100vw - 16px));
   max-width: calc(100vw - 16px);
@@ -66,8 +66,8 @@
     minmax(0, 1fr) auto var(--ds-menu-arrow-width, 0px);
   align-items: center;
   width: 100%;
-  min-height: 32px;
-  padding: 5px 12px;
+  min-height: calc(32px - var(--ds-density-spacing) * 2);
+  padding: calc(5px - var(--ds-density-spacing)) calc(12px - var(--ds-density-spacing));
 }
 
 :where(.ds-settings) .ds-menu-with-leading { --ds-menu-leading-width: 28px; }
@@ -146,7 +146,7 @@
 :where(.ds-settings) .ds-menu-item[aria-disabled="true"] .ds-menu-shortcut { color: inherit; }
 
 :where(.ds-settings) .ds-menu-flyout [role="separator"] {
-  margin: 4px 8px;
+  margin: calc(4px - var(--ds-density-spacing) * 0.5) calc(8px - var(--ds-density-spacing));
   border-block-start: 1px solid var(--ds-border-hover);
 }
 

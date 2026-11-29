@@ -36,6 +36,9 @@ for (const file of ['ui.css', 'settings.css']) {
 }
 console.log(`Built dist/ui.css and dist/settings.css (${Buffer.byteLength(css)} bytes)`);
 
+const densityHelpers = await read('./src/density.js');
+const usesDensity = new Set(['select', 'sidebar', 'dialog', 'tooltip', 'flyout', 'menu', 'toast']);
+
 for (const [name, exports] of [
   ['scrollbars', 'bindScrollbarMotion'],
   ['inputs', 'bindNumberStepper, bindSearchInput, bindSlider, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
@@ -49,7 +52,8 @@ for (const [name, exports] of [
   ['info-bar', 'createInfoBar'],
   ['toast', 'showToast']
 ]) {
-  const source = await read(`./src/${name}.js`);
+  const component = await read(`./src/${name}.js`);
+  const source = usesDensity.has(name) ? densityHelpers + '\n' + component : component;
   await writeFile(new URL(`./dist/${name}.mjs`, import.meta.url), `${source}\nexport { ${exports} };\n`);
   await writeFile(new URL(`./dist/${name}.browser.js`, import.meta.url),
     `(() => {\n'use strict';\n${source}\nwindow.DesktopUIKit = window.DesktopSettings = Object.assign(window.DesktopUIKit || window.DesktopSettings || {}, { ${exports} });\n})();\n`);

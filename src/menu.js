@@ -57,6 +57,8 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
   const levels = [];
   const events = new AbortController();
   const { signal } = events;
+  let density = getViewDensity(origin);
+  let stopDensity;
   let hoverTimer;
 
   function closeLevels(depth, restoreFocus = false) {
@@ -76,6 +78,7 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
   function close(restoreFocus = true) {
     const hadFocus = contains(document.activeElement);
     events.abort();
+    stopDensity?.();
     activeMenu = null;
     closeLevels(0);
     if (restoreFocus && hadFocus) returnTo.focus({ preventScroll: true });
@@ -97,6 +100,7 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
   function openLevel(anchor, name, commands, depth) {
     const popup = document.createElement('div');
     popup.className = 'ds-menu-flyout';
+    popup.dataset.dsOverlayDensity = density;
     // Keep the menu outside the scrollable panel while preserving its dismissal scope.
     if (flyout) popup.dataset.dsFlyoutOwner = flyout.id;
     popup.dir = getComputedStyle(anchor).direction;
@@ -281,6 +285,15 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
 
   const root = openLevel(owner, label, items, 0);
   if (!root) return;
+  stopDensity = watchViewDensity(origin, () => {
+    density = getViewDensity(origin);
+    for (const [depth, level] of levels.entries()) {
+      const { anchor, popup } = level;
+      if (popup.dataset.dsOverlayDensity !== density) popup.dataset.dsOverlayDensity = density;
+      level.side = positionMenu(popup, depth ? anchor : returnTo, depth ? null : point, levels[depth - 1]);
+      if (level.side) anchor.dataset.dsMenuSide = level.side;
+    }
+  });
   activeMenu = { owner, close };
   flyout?.addEventListener('ds-flyout-close', () => close(false), { signal });
   root.buttons[last ? root.buttons.length - 1 : 0].focus({ preventScroll: true });

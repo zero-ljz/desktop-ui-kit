@@ -11,7 +11,7 @@
 
 :where(.ds-settings) .ds-toast-message {
   display: block;
-  padding: 9px 18px;
+  padding: calc(9px - var(--ds-density-spacing)) calc(18px - var(--ds-density-spacing) * 2);
   border: 1px solid var(--ds-border-hover);
   border-radius: var(--ds-radius-lg);
   box-shadow: var(--ds-shadow-md);

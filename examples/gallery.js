@@ -23,6 +23,14 @@ let navigationMode = 'side';
 function radioMenu(label, value, onChange, items) {
   return { type: 'radio-group', label, value, onChange, items };
 }
+const densityLabels = { default: '默认', compact: '紧凑' };
+const densityOptions = Object.entries(densityLabels).map(([value, label]) => ({ label, value }));
+function densityMenuItems() {
+  return [radioMenu('视图密度', document.body.dataset.density, density => {
+    document.body.dataset.density = density;
+    updateMenuStatus();
+  }, densityOptions)];
+}
 const menuBar = DesktopUIKit.createMenuBar({
   label: '图库菜单',
   menus: [
@@ -32,6 +40,7 @@ const menuBar = DesktopUIKit.createMenuBar({
     { label: '主题', items: () => [radioMenu('图库主题', document.body.dataset.theme,
       value => applyTheme(themeOptions.find(option => option.value === value)),
       themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value })))] },
+    { label: '密度', items: densityMenuItems },
     { label: '导航布局', items: () => [radioMenu('导航布局', navigationMode, mode => {
       sidebar.setMode(mode);
       navigationMode = mode;
@@ -204,11 +213,9 @@ byId('preview-prompt').addEventListener('click', async () => {
 const alertIcon = document.createElement('span');
 alertIcon.textContent = 'ⓘ';
 const menuStatus = byId('menu-result');
-const viewNames = { compact: '紧凑', comfortable: '宽松' };
 let showGrid = true;
-let viewMode = 'comfortable';
 function updateMenuStatus(action) {
-  menuStatus.textContent = `网格${showGrid ? '已开启' : '已关闭'} · ${viewNames[viewMode]}视图${action ? ' · ' + action : ''}`;
+  menuStatus.textContent = `网格${showGrid ? '已开启' : '已关闭'} · 视图密度为${densityLabels[document.body.dataset.density]}${action ? ' · ' + action : ''}`;
   if (action && menuStatus.closest('[hidden]')) DesktopUIKit.showToast(action);
 }
 updateMenuStatus();
@@ -227,10 +234,7 @@ const previewMenu = DesktopUIKit.bindContextMenu(document.querySelector('.conten
       showGrid = checked;
       updateMenuStatus();
     } },
-    { label: '视图密度', items: () => [radioMenu('视图密度', viewMode, mode => {
-      viewMode = mode;
-      updateMenuStatus();
-    }, Object.entries(viewNames).map(([value, label]) => ({ label, value })))] },
+    { label: '视图密度', items: densityMenuItems },
     { type: 'separator' },
     { label: '更多操作', items: [
       { label: '导出预览', items: [
