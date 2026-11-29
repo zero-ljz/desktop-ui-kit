@@ -26,6 +26,8 @@ function bindSidebar(sidebar, {
   const narrow = window.matchMedia(narrowQuery);
   const events = new AbortController();
   const { signal } = events;
+  const primary = sidebar.querySelector('.sidebar-primary');
+  const destroyScrollbar = primary ? createSidebarScrollbar(sidebar, primary, signal) : null;
   let manualCompact = false;
   let overlayOpen = false;
   let compact;
@@ -98,6 +100,7 @@ function bindSidebar(sidebar, {
       events.abort();
       cancelAnimationFrame(frame);
       dismiss.remove();
+      destroyScrollbar?.();
       tooltips?.clearTooltip(toggle);
       if (tooltips && compact) sidebar.querySelectorAll('.sidebar-item').forEach(item => tooltips.clearTooltip(item));
       app.classList.remove('sidebar-transitions-ready', 'sidebar-compact', 'sidebar-overlay-open', 'sidebar-narrow');
@@ -110,4 +113,80 @@ function bindSidebar(sidebar, {
   };
   sidebarBindings.set(sidebar, binding);
   return binding;
+}
+
+function createSidebarScrollbar(sidebar, primary, signal) {
+  const scrollbar = document.createElement('div');
+  scrollbar.className = 'sidebar-scrollbar';
+  scrollbar.hidden = true;
+  scrollbar.setAttribute('aria-hidden', 'true');
+  const thumb = document.createElement('div');
+  thumb.className = 'sidebar-scrollbar-thumb';
+  scrollbar.appendChild(thumb);
+  sidebar.appendChild(scrollbar);
+
+  let frame = 0;
+  const update = () => {
+    window.cancelAnimationFrame(frame);
+    frame = window.requestAnimationFrame(() => {
+      const viewportHeight = primary.clientHeight;
+      const scrollRange = primary.scrollHeight - viewportHeight;
+      scrollbar.hidden = scrollRange <= 1;
+      if (scrollbar.hidden) return;
+      const thumbHeight = Math.max(24, viewportHeight * viewportHeight / primary.scrollHeight);
+      const thumbTop = scrollRange > 0 ? primary.scrollTop / scrollRange * (viewportHeight - thumbHeight) : 0;
+      scrollbar.style.top = `${primary.offsetTop}px`;
+      scrollbar.style.height = `${viewportHeight}px`;
+      thumb.style.height = `${thumbHeight}px`;
+      thumb.style.transform = `translateY(${thumbTop}px)`;
+    });
+  };
+
+  primary.addEventListener('scroll', update, { passive: true, signal });
+  primary.addEventListener('transitionend', update, { signal });
+  const observer = new ResizeObserver(update);
+  observer.observe(primary);
+
+  scrollbar.addEventListener('pointerdown', event => {
+    if (event.target === thumb) return;
+    const bounds = scrollbar.getBoundingClientRect();
+    const thumbHeight = thumb.getBoundingClientRect().height;
+    const ratio = Math.max(0, Math.min(1,
+      (event.clientY - bounds.top - thumbHeight / 2) / (bounds.height - thumbHeight)
+    ));
+    primary.scrollTop = ratio * (primary.scrollHeight - primary.clientHeight);
+  }, { signal });
+
+  let dragPointerId = null;
+  let dragStartY = 0;
+  let dragStartScrollTop = 0;
+  thumb.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    dragPointerId = event.pointerId;
+    dragStartY = event.clientY;
+    dragStartScrollTop = primary.scrollTop;
+    thumb.classList.add('is-dragging');
+    thumb.setPointerCapture(event.pointerId);
+  }, { signal });
+  thumb.addEventListener('pointermove', event => {
+    if (event.pointerId !== dragPointerId) return;
+    const thumbRange = scrollbar.clientHeight - thumb.clientHeight;
+    const scrollRange = primary.scrollHeight - primary.clientHeight;
+    if (thumbRange > 0)
+      primary.scrollTop = dragStartScrollTop + (event.clientY - dragStartY) / thumbRange * scrollRange;
+  }, { signal });
+  const stopScrollbarDrag = event => {
+    if (event.pointerId !== dragPointerId) return;
+    dragPointerId = null;
+    thumb.classList.remove('is-dragging');
+  };
+  thumb.addEventListener('pointerup', stopScrollbarDrag, { signal });
+  thumb.addEventListener('pointercancel', stopScrollbarDrag, { signal });
+
+  update();
+  return () => {
+    window.cancelAnimationFrame(frame);
+    observer.disconnect();
+    scrollbar.remove();
+  };
 }

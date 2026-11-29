@@ -30,6 +30,8 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 开关使用原生 `checked`、`disabled` 和 `change`。表单值保存由宿主应用处理。可在根元素上覆盖 `--ds-accent`、`--ds-font-sans`、`--ds-radius-md` 等变量。宿主可将窗口背景设为 `var(--ds-bg-primary)`，也可以提供系统窗口材质。
 
+`.ds-settings` 范围内的原生滚动条统一为细样式：透明轨道，滑块颜色取 `--ds-border-hover`，悬停时取 `--ds-text-tertiary`。Firefox 使用 `scrollbar-color` 和 `scrollbar-width`，Chromium 使用 `::-webkit-scrollbar` 系列伪元素。
+
 折叠组使用 `<details class="settings-expander">`。在它的 `<summary>` 中放入空的 `<span class="settings-expander-chevron" aria-hidden="true"></span>` 即可显示 16 × 16 的箭头，方向随原生 `open` 状态切换。
 
 需要双栏窗口时，在 `.ds-settings` 中放置 `.app-container`，其直接子元素 `.sidebar` 和 `.content` 对应导航和内容。可通过 `--ds-sidebar-width` 调整侧栏宽度，窄面板中侧栏最多占 40%。用 `aria-current="page"` 标记当前导航项。同级的 `.action-bar` 占据底部一整行，用 `hidden` 控制显隐。保存、导航和弹层的行为由应用处理。
@@ -48,7 +50,7 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 });
 ```
 
-宽窗展开时内容区随侧栏移动。窄窗展开时侧栏覆盖内容区，点击导航项、点击外部、按 Esc 或将焦点移出侧栏都可收起。Esc 会将焦点送回展开按钮。宽度分别由 `--ds-sidebar-width`（默认 200px）和 `--ds-sidebar-compact-width`（默认 48px）控制，宽度过渡默认 250ms，并跟随系统的减少动态效果偏好。可用 `expandLabel` 和 `collapseLabel` 设置按钮名称。传入 `tooltips` 可显示图标提示；离线示例通过 `DesktopUIKit.bindSidebar` 调用同一接口。程序切页时可调用 `navigation.closeOverlay()`，卸载侧栏时调用 `navigation.destroy()`。
+宽窗展开时内容区随侧栏移动。窄窗展开时侧栏覆盖内容区，点击导航项、点击外部、按 Esc 或将焦点移出侧栏都可收起。Esc 会将焦点送回展开按钮。宽度分别由 `--ds-sidebar-width`（默认 200px）和 `--ds-sidebar-compact-width`（默认 48px）控制，宽度过渡默认 250ms，并跟随系统的减少动态效果偏好。可用 `expandLabel` 和 `collapseLabel` 设置按钮名称。传入 `tooltips` 可显示图标提示；离线示例通过 `DesktopUIKit.bindSidebar` 调用同一接口。侧栏包含 `.sidebar-primary` 时，绑定后会用右缘的自绘滚动条替代原生滚动条：可拖动滑块或点击轨道跳转，不可滚动时自动隐藏。程序切页时可调用 `navigation.closeOverlay()`，卸载侧栏时调用 `navigation.destroy()`。
 
 给每个页面的内容面板加上 `class="ds-page"`。导航时隐藏旧面板、显示新面板（例如切换 `hidden` 属性），新页面就会在 250ms 内从下方 10px 淡入。系统启用“减少动态效果”时直接显示内容。
 

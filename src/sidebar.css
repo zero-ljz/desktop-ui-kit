@@ -88,6 +88,35 @@
   border-top: 1px solid var(--ds-border);
 }
 
+/* Hide the native scrollbar only once bindSidebar has added the custom one. */
+:where(.ds-settings) .sidebar:has(> .sidebar-scrollbar) .sidebar-primary {
+  scrollbar-width: none;
+}
+:where(.ds-settings) .sidebar:has(> .sidebar-scrollbar) .sidebar-primary::-webkit-scrollbar {
+  display: none;
+}
+:where(.ds-settings) .sidebar-scrollbar {
+  position: absolute;
+  right: 0;
+  width: 12px;
+  z-index: 2;
+  touch-action: none;
+}
+:where(.ds-settings) .sidebar-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 6px;
+  min-height: 24px;
+  border-radius: 6px;
+  background-color: var(--ds-border-hover);
+  cursor: default;
+}
+:where(.ds-settings) .sidebar-scrollbar-thumb:hover,
+:where(.ds-settings) .sidebar-scrollbar-thumb.is-dragging {
+  background-color: var(--ds-text-tertiary);
+}
+
 :where(.ds-settings) .sidebar:has(> .sidebar-primary) { overflow: hidden; }
 :where(.ds-settings) .app-container:is(.sidebar-narrow, .sidebar-compact) {
   --ds-sidebar-track-width: var(--ds-sidebar-compact-width);
