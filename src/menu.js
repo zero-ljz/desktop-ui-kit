@@ -49,6 +49,17 @@ function resolveItems(items) {
   return (typeof items === 'function' ? items() : items) || [];
 }
 
+function revealMenuItem(level, item) {
+  const { popup } = level;
+  const top = popup.getBoundingClientRect().top + popup.clientTop;
+  const bottom = top + popup.clientHeight;
+  const bounds = item.getBoundingClientRect();
+  const previousScroll = popup.scrollTop;
+  if (bounds.top < top) popup.scrollTop += bounds.top - top;
+  else if (bounds.bottom > bottom) popup.scrollTop += bounds.bottom - bottom;
+  if (popup.scrollTop !== previousScroll) level.revealedScrollTop = popup.scrollTop;
+}
+
 function openMenu({ owner, label, items, point, returnTo = owner, origin = owner, toggleOnClick = false, last = false, switchMenu, animate = true }) {
   activeMenu?.close(false);
   const flyout = origin.closest('.ds-flyout:not([hidden])');
@@ -60,6 +71,7 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
   let density = getViewDensity(origin);
   let stopDensity;
   let hoverTimer;
+  let keyboardNavigation = false;
 
   function closeLevels(depth, restoreFocus = false) {
     clearTimeout(hoverTimer);
@@ -219,7 +231,7 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
     }
     if (!buttons.length) return;
 
-    popup.addEventListener('pointerover', event => {
+    function hoverItem(event) {
       if (event.pointerType !== 'mouse') return;
       const item = event.target.closest('.ds-menu-item');
       const from = event.relatedTarget;
@@ -236,6 +248,14 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
       } else if (child) {
         scheduleHover(() => closeLevels(depth + 1, true));
       }
+    }
+    popup.addEventListener('pointerover', event => {
+      if (!keyboardNavigation) hoverItem(event);
+    });
+    popup.addEventListener('pointermove', event => {
+      if (!keyboardNavigation || event.pointerType !== 'mouse') return;
+      keyboardNavigation = false;
+      hoverItem(event);
     });
     popup.addEventListener('pointerleave', cancelHoverOnLeave);
 
@@ -250,11 +270,17 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
       }
       if (['Home', 'End', 'ArrowUp', 'ArrowDown'].includes(key)) {
         event.preventDefault();
+        keyboardNavigation = true;
+        clearTimeout(hoverTimer);
         closeLevels(depth + 1);
-        buttons[moveIndex(buttons.indexOf(document.activeElement), key, buttons.length)].focus();
+        const item = buttons[moveIndex(buttons.indexOf(document.activeElement), key, buttons.length)];
+        item.focus({ preventScroll: true });
+        revealMenuItem(levels[depth], item);
         return;
       }
       if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+      keyboardNavigation = true;
+      clearTimeout(hoverTimer);
       const forward = key === (popup.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
       const item = document.activeElement;
       if (forward && submenus.has(item)) {
@@ -292,6 +318,8 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
       if (popup.dataset.dsOverlayDensity !== density) popup.dataset.dsOverlayDensity = density;
       level.side = positionMenu(popup, depth ? anchor : returnTo, depth ? null : point, levels[depth - 1]);
       if (level.side) anchor.dataset.dsMenuSide = level.side;
+      const item = levels[depth + 1]?.anchor || document.activeElement;
+      if (popup.contains(item)) revealMenuItem(level, item);
     }
   });
   activeMenu = { owner, close };
@@ -313,8 +341,14 @@ function openMenu({ owner, label, items, point, returnTo = owner, origin = owner
   }
   document.addEventListener('scroll', event => {
     const depth = levels.findIndex(({ popup }) => popup.contains(event.target));
-    if (depth < 0) close();
-    else closeLevels(depth + 1, true);
+    if (depth < 0) {
+      close();
+      return;
+    }
+    const level = levels[depth];
+    const revealedScrollTop = level.revealedScrollTop;
+    level.revealedScrollTop = undefined;
+    if (revealedScrollTop !== level.popup.scrollTop) closeLevels(depth + 1, true);
   }, { capture: true, signal });
   window.addEventListener('resize', () => close(), { signal });
   window.addEventListener('blur', () => close(), { signal });

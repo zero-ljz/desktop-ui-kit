@@ -6,8 +6,11 @@ function getViewDensity(element) {
 
 function watchViewDensity(element, update) {
   const observer = new MutationObserver(update);
-  for (let node = element; node; node = node.parentElement) {
-    observer.observe(node, { attributeFilter: ['data-density', 'data-ds-overlay-density'] });
+  const root = element.getRootNode();
+  // A neighboring region can move an anchor without changing its size or density.
+  observer.observe(root, { subtree: true, attributeFilter: ['data-density'] });
+  for (let node = element; node && node !== root; node = node.parentElement) {
+    observer.observe(node, { attributeFilter: ['data-ds-overlay-density'] });
   }
   return () => observer.disconnect();
 }

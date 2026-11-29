@@ -701,8 +701,6 @@ function createSidebarScrollbar(sidebar, primary, signal) {
   const observer = new ResizeObserver(update);
   observer.observe(primary);
   const stopDensity = watchViewDensity(primary, update);
-  const itemDensity = new MutationObserver(update);
-  itemDensity.observe(primary, { subtree: true, attributeFilter: ['data-density'] });
 
   scrollbar.addEventListener('pointerdown', event => {
     if (event.target === thumb) return;
@@ -747,7 +745,6 @@ function createSidebarScrollbar(sidebar, primary, signal) {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       stopDensity();
-      itemDensity.disconnect();
       scrollbar.remove();
     }
   };

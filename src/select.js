@@ -103,6 +103,8 @@ function createSelect({ options = [], value = options[0]?.value, id, labelledBy,
 
   function positionList() {
     positionSelectList(container, trigger, list);
+    const focused = list.ownerDocument.activeElement;
+    if (focused?.parentElement === list) scrollToSelectOption(list, focused);
   }
 
   function focusOption(index) {
@@ -280,6 +282,8 @@ function createMultiSelect({ options = [], values = [], id, labelledBy, placehol
   }
   function position() {
     positionSelectList(container, trigger, panel);
+    const active = list.children[activeIndex];
+    if (active) scrollToSelectOption(list, active);
   }
   function filterOptions() {
     const query = search.value.trim().toLocaleLowerCase();
@@ -469,6 +473,8 @@ function bindEditableSelect(input, { options = [], label = '预设选项' } = {}
 
   function position() {
     positionSelectList(container, input, list);
+    const active = list.children[activeIndex];
+    if (active) scrollToSelectOption(list, active);
   }
   let stopDensity;
   function outside(event) {
