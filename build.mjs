@@ -33,7 +33,7 @@ for (const file of ['ui.css', 'settings.css']) {
 console.log(`Built dist/ui.css and dist/settings.css (${Buffer.byteLength(css)} bytes)`);
 
 for (const [name, exports] of [
-  ['inputs', 'bindNumberStepper, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
+  ['inputs', 'bindNumberStepper, bindSlider, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
   ['select', 'createSelect, bindEditableSelect, createMultiSelect'],
   ['pivot', 'bindPivot'],
   ['sidebar', 'bindSidebar'],

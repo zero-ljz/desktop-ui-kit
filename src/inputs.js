@@ -107,6 +107,30 @@ function bindNumberStepper(input) {
   };
 }
 
+function bindSlider(input) {
+  if (!(input instanceof HTMLInputElement) || input.type !== 'range') {
+    throw new Error('bindSlider requires an <input type="range"> element.');
+  }
+  const events = new AbortController();
+  const { signal } = events;
+  function update() {
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    const span = max - min;
+    const fill = span > 0 ? (Number(input.value) - min) / span * 100 : 0;
+    input.style.setProperty('--ds-slider-fill', fill.toFixed(3) + '%');
+  }
+  input.addEventListener('input', update, { signal });
+  update();
+  return {
+    refresh: update,
+    destroy() {
+      events.abort();
+      input.style.removeProperty('--ds-slider-fill');
+    }
+  };
+}
+
 function bindPathPicker(input, button, { kind = 'file', choose, onError } = {}) {
   const events = new AbortController();
   const { signal } = events;

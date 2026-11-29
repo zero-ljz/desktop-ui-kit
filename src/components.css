@@ -777,7 +777,9 @@
   -webkit-appearance: none;
   width: 120px;
   height: 4px;
-  background: var(--ds-border);
+  background: linear-gradient(to right,
+    var(--ds-accent) var(--ds-slider-fill, 0%),
+    var(--ds-border) var(--ds-slider-fill, 0%));
   border-radius: 2px;
   outline: none;
 }

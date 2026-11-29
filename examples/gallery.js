@@ -73,6 +73,7 @@ function updateLevel() {
   level.setAttribute('aria-valuetext', level.value + '%');
 }
 level.addEventListener('input', updateLevel);
+DesktopUIKit.bindSlider(level);
 updateLevel();
 const timeout = byId('timeout');
 DesktopUIKit.bindNumberStepper(timeout);

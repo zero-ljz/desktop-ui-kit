@@ -60,7 +60,9 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 
 ## 桌面输入控件
 
-图库的「文本与数值」提供密码、快捷键、标签、日期和时间输入，「选择控件」提供文件、目录和颜色选择器。日期和时间直接使用带 `.input-text` 的原生 `date`、`time` 输入框，通过 `min` 和 `max` 限定范围。
+图库的「文本与数值」提供密码、快捷键、标签、滑块、日期和时间输入，「选择控件」提供文件、目录和颜色选择器。日期和时间直接使用带 `.input-text` 的原生 `date`、`time` 输入框，通过 `min` 和 `max` 限定范围。
+
+滑块直接使用带 `.slider` 的原生 `range` 输入框，配合同级行内的 `.slider-value` 显示数值。滑轨已过部分填充主题色，滑块圆环颜色跟随主题。
 
 图库的「文本与数值 → 请求超时」演示带内联按钮的数值步进框，「选择控件 → 图库主题」演示通过底色和边框标记当前选项的分段选择器。
 
@@ -94,6 +96,7 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 | `bindShortcutInput(input, record, clear)` | 点击输入框或录入按钮开始，也可聚焦输入框后按 Enter。Esc 或移开焦点取消，清除按钮移除当前组合。宿主读取文本框中的值，自行注册快捷键。 |
 | `bindPasswordInput(input, button)` | 将 `type="password"` 输入框与「显示密码」按钮绑定。切换显隐时保留输入值。 |
 | `bindColorInput(hex, swatch)` | 将文本框与 `type="color"` 色块双向绑定。文本框接受 `#RRGGBB`，可用 `required pattern="#[0-9a-fA-F]{6}"` 启用原生校验。 |
+| `bindSlider(input)` | 为带 `.slider` 的原生 `range` 输入框着色：滑轨已过部分填充主题色，圆环颜色跟随主题。脚本修改 `input.value` 后调用返回对象的 `refresh()` 更新填充，`destroy()` 还原。 |
 | `createTagInput({ id, values, placeholder, onChange })` | 标签与输入光标在框内排成一行，可横向滚动查看已有标签。添加后自动滚动到输入位置。标签忽略首尾空白和大小写去重，通过 `getValues()` 或 `onChange(values)` 取得当前数组。用 `<label for="…">` 关联编辑框的 `id`。 |
 
 以上绑定方法均返回带 `destroy()` 的对象。文件选择和快捷键录入在值变更时触发输入框的 `input` 和 `change` 事件。在支持目录选择 API 的浏览器中可以选择空目录，使用 `webkitdirectory` 回退时通过所选文件的相对路径取得目录名。
