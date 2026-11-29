@@ -38,6 +38,8 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 当侧栏内容区宽度为 56px 或更窄时，带图标的当前导航项会将图标居中，并在视觉上隐藏文字。将 `.sidebar-icon` 和 `.sidebar-label` 依次放在导航项中，辅助技术仍可读取名称。应用可自行决定收起侧栏的窗口宽度。
 
+要在导航项上标记更新等待读，在项的末尾放置 `<span class="sidebar-notification-dot" aria-hidden="true" hidden></span>`，移除 `hidden` 即显示红点；收起侧栏后红点自动移到图标右上角。红点只是视觉提示，请把「有更新」之类的信息写入导航项的可访问名称。
+
 要支持手动收起和窄窗覆盖式展开，在 `.sidebar` 中放置 `.sidebar-header`、可独立滚动的 `.sidebar-primary`，以及可选的底部区域 `.sidebar-secondary`。标题区使用原生 `<button type="button" class="sidebar-toggle">`，分类标题用 `.sidebar-group-label`。在导航项上使用原生链接或按钮，页面切换由应用处理。
 
 ```js

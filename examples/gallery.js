@@ -32,6 +32,11 @@ const sidebar = DesktopUIKit.bindSidebar(document.querySelector('.sidebar'), {
   tooltips: DesktopUIKit
 });
 
+const aboutDot = document.querySelector('.sidebar-item[href="#about"] .sidebar-notification-dot');
+byId('about-notification-toggle').addEventListener('change', event => {
+  aboutDot.hidden = !event.target.checked;
+});
+
 const demoButtons = document.querySelectorAll('.button-samples button:enabled');
 const buttonResult = byId('button-result');
 const initialResult = buttonResult.textContent;

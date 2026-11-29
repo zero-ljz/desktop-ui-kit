@@ -54,6 +54,7 @@
         <a class="sidebar-item" href="#about">
           <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg></span>
           <span class="sidebar-label">关于</span>
+          <span class="sidebar-notification-dot" aria-hidden="true" hidden></span>
         </a>
       </div>
     </nav>
@@ -457,6 +458,16 @@
                 <div class="setting-desc">为小型桌面应用设计的 UI 组件库，提供窗口布局、表单控件和可按需引入的原生 JavaScript 交互组件。</div>
               </div>
               <a class="btn" href="https://github.com/zero-ljz/desktop-ui-kit">项目仓库</a>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">导航通知红点</span>
+                <div class="setting-desc">在「关于」导航项右侧显示红点，收起侧栏后移到图标右上角。</div>
+              </div>
+              <label class="winui-checkbox-option">
+                <input class="winui-checkbox" type="checkbox" id="about-notification-toggle">
+                <span class="winui-checkbox-info"><span class="winui-checkbox-title">显示红点</span></span>
+              </label>
             </div>
           </div>
         </section>

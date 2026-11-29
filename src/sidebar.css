@@ -88,6 +88,28 @@
   border-top: 1px solid var(--ds-border);
 }
 
+/* Visual-only notification badge on a nav item; shown by removing `hidden`. */
+:where(.ds-settings) .sidebar-notification-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background-color: var(--ds-danger);
+  box-shadow: 0 0 0 2px var(--ds-bg-secondary);
+}
+:where(.ds-settings) .sidebar-notification-dot[hidden] {
+  display: none;
+}
+:where(.ds-settings) .app-container.sidebar-compact .sidebar-notification-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  margin: 0;
+}
+
 /* Hide the native scrollbar only once bindSidebar has added the custom one. */
 :where(.ds-settings) .sidebar:has(> .sidebar-scrollbar) .sidebar-primary {
   scrollbar-width: none;
