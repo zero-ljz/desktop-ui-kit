@@ -1,0 +1,62 @@
+:where(.ds-settings) .ds-flyout {
+  --ds-flyout-max-width: 100%;
+  --ds-flyout-max-height: 100%;
+  position: fixed;
+  inset: var(--ds-flyout-top, 0px) auto auto var(--ds-flyout-left, 0px);
+  z-index: 1000;
+  width: var(--ds-flyout-width, max-content);
+  max-width: min(22rem, calc(100% - 16px), var(--ds-flyout-max-width));
+  max-height: min(calc(100% - 16px), var(--ds-flyout-max-height));
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--ds-border-hover);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text-primary);
+  box-shadow: var(--ds-shadow-lg);
+  font: inherit;
+}
+
+:where(.ds-settings) .ds-flyout:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -3px;
+}
+
+:where(.ds-settings) .ds-flyout-title {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+:where(.ds-settings) .ds-flyout-content {
+  margin: 6px 0 0;
+  color: var(--ds-text-secondary);
+  font-size: .85rem;
+}
+
+:where(.ds-settings) .ds-flyout-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ds-settings) .ds-flyout[data-placement] { animation: ds-flyout-enter 130ms ease-out; }
+  :where(.ds-settings) .ds-flyout[data-placement='top'] { --ds-flyout-enter-offset: 0 4px; }
+  :where(.ds-settings) .ds-flyout[data-placement='bottom'] { --ds-flyout-enter-offset: 0 -4px; }
+  :where(.ds-settings) .ds-flyout[data-placement='left'] { --ds-flyout-enter-offset: 4px 0; }
+  :where(.ds-settings) .ds-flyout[data-placement='right'] { --ds-flyout-enter-offset: -4px 0; }
+
+  @keyframes ds-flyout-enter {
+    from { opacity: 0; translate: var(--ds-flyout-enter-offset); }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.ds-settings) .ds-flyout:focus-visible { outline-color: Highlight; }
+}

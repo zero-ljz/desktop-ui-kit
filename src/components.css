@@ -196,7 +196,8 @@
   position: relative;
   transition: background-color var(--ds-transition-fast), border-color var(--ds-transition-fast);
 }
-:where(.ds-settings) .winui-checkbox:hover:not(:checked):not(:indeterminate):not(:disabled) {
+:where(.ds-settings) input.winui-checkbox:hover:not(:checked):not(:indeterminate):not(:disabled),
+:where(.ds-settings) [role="menuitemcheckbox"][aria-checked="false"]:not([aria-disabled="true"]):hover > .winui-checkbox {
   border-color: var(--ds-text-primary);
   background-color: var(--ds-bg-hover);
 }
@@ -208,11 +209,13 @@
   cursor: not-allowed;
 }
 :where(.ds-settings) .winui-checkbox:checked,
+:where(.ds-settings) [role="menuitemcheckbox"][aria-checked="true"] > .winui-checkbox,
 :where(.ds-settings) [aria-selected="true"] > .multi-select-check {
   border-color: var(--ds-accent);
   background-color: var(--ds-accent);
 }
 :where(.ds-settings) .winui-checkbox:checked::after,
+:where(.ds-settings) [role="menuitemcheckbox"][aria-checked="true"] > .winui-checkbox::after,
 :where(.ds-settings) [aria-selected="true"] > .multi-select-check::after {
   content: '';
   position: absolute;
@@ -349,6 +352,23 @@
   border-bottom-color: var(--ds-border);
   box-shadow: none;
 }
+:where(.ds-settings) .btn-subtle {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+:where(.ds-settings) .btn-subtle:hover:not(:disabled) {
+  background-color: var(--ds-bg-hover);
+}
+:where(.ds-settings) .btn-subtle:active:not(:disabled) {
+  background-color: var(--ds-bg-active);
+  border-color: transparent;
+}
+:where(.ds-settings) .btn-icon {
+  inline-size: 2.25rem;
+  min-inline-size: 2.25rem;
+  padding: 0;
+}
 :where(.ds-settings) .btn-primary {
   background-color: var(--ds-accent);
   border: 1px solid transparent;
@@ -429,6 +449,15 @@
   background-image: linear-gradient(var(--ds-danger), var(--ds-danger));
   background-size: 100% 2px;
 }
+:where(.ds-settings) .input-text:is([readonly], :disabled) {
+  background-color: var(--ds-control-alt-fill);
+}
+:where(.ds-settings) .input-text:disabled {
+  background-image: none;
+  border-color: var(--ds-border);
+  color: var(--ds-text-tertiary);
+  cursor: not-allowed;
+}
 :where(.ds-settings) .field-error {
   color: var(--ds-danger);
   font-size: .82rem;
@@ -439,11 +468,88 @@
   align-items: flex-start;
 }
 
-/* Shortcut recorder, color picker and tag editor */
-:where(.ds-settings) .input-text[data-recording="true"] {
-  outline: 2px solid var(--ds-accent);
-  outline-offset: 2px;
+/* Search box */
+:where(.ds-settings) .search-box {
+  position: relative;
+  width: min(15rem, 100%);
+  min-width: 0;
+  color: var(--ds-text-secondary);
 }
+:where(.ds-settings) .search-box > .input-text {
+  display: block;
+  width: 100%;
+  padding-inline-start: 34px;
+}
+:where(.ds-settings) .search-box::before,
+:where(.ds-settings) .search-box::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+:where(.ds-settings) .search-box::before {
+  inset-block-start: calc(50% - 7px);
+  inset-inline-start: 12px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+:where(.ds-settings) .search-box::after {
+  inset-block-start: calc(50% + 4px);
+  inset-inline-start: 20px;
+  width: 6px;
+  border-block-start: 1.5px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+:where(.ds-settings) .search-box:dir(rtl)::after { transform: rotate(-45deg); }
+:where(.ds-settings) .search-box:has(> .search-clear) > .input-text {
+  padding-inline-end: 36px;
+}
+:where(.ds-settings) .search-box:has(> .search-clear) > input::-webkit-search-cancel-button {
+  display: none;
+}
+:where(.ds-settings) .search-box:has(> input:disabled) {
+  color: var(--ds-text-tertiary);
+}
+:where(.ds-settings) .search-clear {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-end: 3px;
+  width: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: var(--ds-text-secondary);
+  cursor: pointer;
+}
+:where(.ds-settings) .search-box > input:is(:disabled, [readonly]) + .search-clear {
+  display: none;
+}
+:where(.ds-settings) .search-clear:hover {
+  background-color: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+:where(.ds-settings) .search-clear:active { background-color: var(--ds-bg-active); }
+:where(.ds-settings) .search-clear:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}
+:where(.ds-settings) .search-clear::before,
+:where(.ds-settings) .search-clear::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 12px;
+  border-block-start: 1.5px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+:where(.ds-settings) .search-clear::after { transform: rotate(-45deg); }
+
+/* Color picker and tag editor */
 :where(.ds-settings) .color-swatch {
   width: 40px;
   padding: 2px;
@@ -583,7 +689,6 @@
   width: max-content;
   min-width: 100%;
   max-width: min(420px, calc(100vw - 32px), var(--ds-select-available-width, 100vw));
-  background-color: var(--ds-bg-elevated);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-md);
   box-shadow: var(--ds-shadow-md);
@@ -718,6 +823,15 @@
   outline: none;
   background: transparent;
 }
+:where(.ds-settings) .number-stepper > input:has(+ .number-stepper-unit) {
+  padding-inline-end: 2px;
+}
+:where(.ds-settings) .number-stepper-unit {
+  flex: none;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
 :where(.ds-settings) .number-stepper:has(.number-spin) > input {
   appearance: textfield;
   box-sizing: content-box;
@@ -815,12 +929,37 @@
   text-align: right;
 }
 
-/* Progress bar */
-:where(.ds-settings) .progress-bar {
+/* Progress bar and ring */
+:where(.ds-settings) :is(.progress-bar, .progress-ring) {
   --ds-progress-track: var(--ds-border-hover);
   --ds-progress-fill: var(--ds-accent);
   -webkit-appearance: none;
   appearance: none;
+}
+:where(.ds-settings) :is(.progress-bar, .progress-ring)[hidden] {
+  display: none;
+}
+:where(.ds-settings) :is(.progress-bar, .progress-ring)[aria-disabled="true"] {
+  --ds-progress-track: var(--ds-border);
+  --ds-progress-fill: var(--ds-text-tertiary);
+}
+:where(.ds-settings) .progress-percentage {
+  display: none;
+  color: var(--ds-text-secondary);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+:where(.ds-settings) .progress-bar-display {
+  display: grid;
+  gap: 4px;
+}
+:where(.ds-settings) .progress-bar-display:where(:has(> .progress-bar[value]:not([hidden]))) > .progress-percentage {
+  display: block;
+  justify-self: start;
+}
+:where(.ds-settings) .progress-bar {
   display: block;
   width: 100%;
   height: 4px;
@@ -829,7 +968,8 @@
   border-radius: 2px;
   background-color: var(--ds-progress-track);
 }
-:where(.ds-settings) .progress-bar::-webkit-progress-bar {
+:where(.ds-settings) :is(.progress-bar, .progress-ring)::-webkit-progress-bar,
+:where(.ds-settings) .progress-ring::-webkit-progress-value {
   background: transparent;
 }
 :where(.ds-settings) .progress-bar::-webkit-progress-value {
@@ -846,26 +986,82 @@
   background-repeat: no-repeat;
   background-position: center;
 }
-:where(.ds-settings) .progress-bar:indeterminate::-moz-progress-bar {
+:where(.ds-settings) .progress-bar:indeterminate::-moz-progress-bar,
+:where(.ds-settings) .progress-ring::-moz-progress-bar {
   background: transparent;
 }
+:where(.ds-settings) .progress-ring {
+  --ds-progress-ring-sweep: var(--ds-progress-ring-native-percent, var(--ds-progress-ring-percent, 0%));
+  inline-size: var(--ds-progress-ring-size, 20px);
+  block-size: var(--ds-progress-ring-size, 20px);
+  flex: none;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ds-progress-fill) var(--ds-progress-ring-sweep), var(--ds-progress-track) 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  vertical-align: middle;
+}
+:where(.ds-settings) .progress-ring:indeterminate {
+  --ds-progress-ring-sweep: 25%;
+}
+:where(.ds-settings) .progress-ring-display {
+  display: inline-grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  inline-size: var(--ds-progress-ring-size, 20px);
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  container: ds-progress-ring / inline-size;
+}
+:where(.ds-settings) .progress-ring-display > :is(.progress-ring, .progress-percentage) {
+  grid-area: 1 / 1;
+}
+:where(.ds-settings) .progress-ring-display > .progress-ring {
+  inline-size: 100%;
+  block-size: 100%;
+}
+@container ds-progress-ring (min-inline-size: 3rem) {
+  :where(.ds-settings) .progress-ring-display > .progress-ring[value]:not([hidden]) + .progress-percentage {
+    display: block;
+  }
+}
+@supports (opacity: attr(value type(<number>), 0)) and (opacity: sign(1)) {
+  :where(.ds-settings) .progress-ring[value] {
+    --ds-progress-ring-max: max(0, attr(max type(<number>), 1));
+    /* Native progress defaults to a maximum of 1 when max is nonpositive. */
+    --ds-progress-ring-limit: calc(var(--ds-progress-ring-max) + (1 - sign(var(--ds-progress-ring-max))));
+    --ds-progress-ring-native-percent: clamp(0%, calc(100% * attr(value type(<number>), 0) / var(--ds-progress-ring-limit)), 100%);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  :where(.ds-settings) .progress-bar:not(:indeterminate)::-webkit-progress-value {
+  :where(.ds-settings) .progress-bar:not(:indeterminate, [aria-disabled="true"])::-webkit-progress-value {
     transition: inline-size 120ms linear;
   }
-  :where(.ds-settings) .progress-bar:indeterminate {
+  :where(.ds-settings) .progress-bar:indeterminate:not([aria-disabled="true"]) {
     animation: ds-progress-travel 1.5s ease-in-out infinite;
+  }
+  :where(.ds-settings) .progress-ring:indeterminate:not([aria-disabled="true"]) {
+    animation: ds-progress-spin 1s linear infinite;
   }
 }
 @keyframes ds-progress-travel {
   from { background-position-x: -48%; }
   to { background-position-x: 148%; }
 }
+@keyframes ds-progress-spin {
+  to { transform: rotate(1turn); }
+}
 @media (forced-colors: active) {
-  :where(.ds-settings) .progress-bar {
+  :where(.ds-settings) :is(.progress-bar, .progress-ring) {
     --ds-progress-track: GrayText;
     --ds-progress-fill: Highlight;
     forced-color-adjust: none;
+  }
+  :where(.ds-settings) :is(.progress-bar, .progress-ring)[aria-disabled="true"] {
+    --ds-progress-track: color-mix(in srgb, GrayText 45%, Canvas);
+    --ds-progress-fill: GrayText;
   }
 }
 
@@ -1007,12 +1203,18 @@
 }
 
 @media (forced-colors: active) {
-  :where(.ds-settings) [aria-selected="true"] > .multi-select-check {
+  :where(.ds-settings) .btn:focus-visible { outline-color: Highlight; }
+  :where(.ds-settings) .btn-subtle:hover:not(:disabled) { border-color: ButtonText; }
+  :where(.ds-settings) [aria-selected="true"] > .multi-select-check,
+  :where(.ds-settings) [role="menuitemcheckbox"][aria-checked="true"] > .winui-checkbox {
     forced-color-adjust: none;
     background: Highlight;
     border-color: Highlight;
   }
-  :where(.ds-settings) [aria-selected="true"] > .multi-select-check::after { border-color: HighlightText; }
+  :where(.ds-settings) [aria-selected="true"] > .multi-select-check::after,
+  :where(.ds-settings) [role="menuitemcheckbox"][aria-checked="true"] > .winui-checkbox::after {
+    border-color: HighlightText;
+  }
   :where(.ds-settings) .select-option.selected::before {
     forced-color-adjust: none;
     background-color: Highlight;
@@ -1026,6 +1228,7 @@
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+  :where(.ds-settings) .search-clear:focus-visible { outline-color: Highlight; }
   :where(.ds-settings) .segmented-control {
     outline: 1px solid ButtonText;
     outline-offset: -1px;
@@ -1039,10 +1242,10 @@
   :where(.ds-settings) .segmented-control input:focus-visible + span {
     outline-color: CanvasText;
   }
-  :where(.ds-settings) :is(.toggle-switch, .winui-checkbox, .radio-input, .slider) {
+  :where(.ds-settings) :is(.toggle-switch, input.winui-checkbox, .radio-input, .slider) {
     appearance: auto;
   }
-  :where(.ds-settings) :is(.toggle-switch, .winui-checkbox, .radio-input)::after,
+  :where(.ds-settings) :is(.toggle-switch, input.winui-checkbox, .radio-input)::after,
   :where(.ds-settings) .toggle-switch::before {
     display: none;
   }

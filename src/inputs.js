@@ -5,6 +5,54 @@ function commitInput(input, value) {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+function bindSearchInput(input, { clearLabel = '清空搜索' } = {}) {
+  if (!(input instanceof HTMLInputElement) || input.type !== 'search' ||
+      !input.parentElement?.matches('.search-box')) {
+    throw new Error('bindSearchInput requires an <input type="search"> inside .search-box.');
+  }
+  const events = new AbortController();
+  const { signal } = events;
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'search-clear';
+  clear.setAttribute('aria-label', clearLabel);
+  if (input.id) clear.setAttribute('aria-controls', input.id);
+  input.after(clear);
+
+  function refresh() {
+    clear.hidden = !input.value;
+  }
+  function canClear() {
+    return input.value !== '' && !input.readOnly && !input.matches(':disabled');
+  }
+  clear.addEventListener('mousedown', event => {
+    if (event.button === 0) event.preventDefault();
+  }, { signal });
+  clear.addEventListener('click', () => {
+    if (!canClear()) return;
+    input.focus({ preventScroll: true });
+    commitInput(input, '');
+  }, { signal });
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+        event.keyCode === 229 || !canClear()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    commitInput(input, '');
+  }, { signal });
+  input.addEventListener('input', refresh, { signal });
+  input.addEventListener('change', refresh, { signal });
+  input.form?.addEventListener('reset', () => setTimeout(refresh), { signal });
+  refresh();
+  return {
+    refresh,
+    destroy() {
+      events.abort();
+      clear.remove();
+    }
+  };
+}
+
 function bindNumberStepper(input) {
   const field = input.parentElement;
   const events = new AbortController();

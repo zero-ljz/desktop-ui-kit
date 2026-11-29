@@ -1,0 +1,59 @@
+:where(.ds-settings) .ds-badge {
+  --ds-badge-color: var(--ds-text-secondary);
+  --ds-badge-surface: var(--ds-bg-hover);
+  display: inline-block;
+  min-inline-size: 1.375rem;
+  max-inline-size: 100%;
+  padding: .125rem .375rem;
+  border: 1px solid color-mix(in srgb, var(--ds-badge-color) 32%, transparent);
+  border-radius: 999px;
+  background: var(--ds-badge-surface);
+  color: var(--ds-text-primary);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+:where(.ds-settings) .ds-badge[hidden] { display: none; }
+
+:where(.ds-settings) .ds-badge[data-tone="accent"] {
+  --ds-badge-color: var(--ds-accent);
+  --ds-badge-surface: var(--ds-accent-surface);
+}
+:where(.ds-settings) .ds-badge[data-tone="success"] {
+  --ds-badge-color: var(--ds-success);
+  --ds-badge-surface: var(--ds-success-surface);
+}
+:where(.ds-settings) .ds-badge[data-tone="warning"] {
+  --ds-badge-color: var(--ds-warning);
+  --ds-badge-surface: var(--ds-warning-surface);
+}
+:where(.ds-settings) .ds-badge[data-tone="error"] {
+  --ds-badge-color: var(--ds-danger);
+  --ds-badge-surface: var(--ds-danger-surface);
+}
+
+:where(.ds-settings) .ds-badge-dot {
+  min-inline-size: 0;
+  inline-size: .5625rem;
+  block-size: .5625rem;
+  padding: 0;
+  border: 0;
+  background: var(--ds-badge-color);
+}
+
+@media (forced-colors: active) {
+  :where(.ds-settings) .ds-badge {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  :where(.ds-settings) .ds-badge-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

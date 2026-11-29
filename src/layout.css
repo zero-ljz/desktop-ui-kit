@@ -142,7 +142,6 @@
 
 :where(.ds-settings) .action-bar {
   max-width: 100%;
-  background-color: var(--ds-bg-action-bar);
   border: 1px solid var(--ds-border-hover);
   border-radius: var(--ds-radius-lg);
   display: flex;
@@ -151,8 +150,6 @@
   justify-content: space-between;
   padding: 10px 20px;
   box-shadow: var(--ds-shadow-lg);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
   gap: 24px;
 }
 

@@ -20,29 +20,22 @@ const sidebar = DesktopUIKit.bindSidebar(document.querySelector('.sidebar'), {
   tooltips: DesktopUIKit
 });
 let navigationMode = 'side';
+function radioMenu(label, value, onChange, items) {
+  return { type: 'radio-group', label, value, onChange, items };
+}
 const menuBar = DesktopUIKit.createMenuBar({
   label: '图库菜单',
   menus: [
-    { label: '分类', items: () => categories.map(link => ({
-      label: link.querySelector('.sidebar-label').textContent,
-      checked: !destinations.get(link).hidden,
-      onSelect: () => link.click()
-    })) },
-    { label: '主题', items: () => themeOptions.map(option => ({
-      label: option.labels[0].textContent,
-      checked: option.checked,
-      onSelect: () => applyTheme(option)
-    })) },
-    { label: '导航布局', items: () => [
-      { label: '侧边导航', mode: 'side' }, { label: '顶部导航', mode: 'top' }
-    ].map(({ label, mode }) => ({
-      label,
-      checked: mode === navigationMode,
-      onSelect: () => {
-        sidebar.setMode(mode);
-        navigationMode = mode;
-      }
-    })) }
+    { label: '分类', items: () => [radioMenu('图库分类', categories.find(link => !destinations.get(link).hidden)?.hash,
+      hash => categories.find(link => link.hash === hash).click(),
+      categories.map(link => ({ label: link.querySelector('.sidebar-label').textContent, value: link.hash })))] },
+    { label: '主题', items: () => [radioMenu('图库主题', document.body.dataset.theme,
+      value => applyTheme(themeOptions.find(option => option.value === value)),
+      themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value })))] },
+    { label: '导航布局', items: () => [radioMenu('导航布局', navigationMode, mode => {
+      sidebar.setMode(mode);
+      navigationMode = mode;
+    }, [{ label: '侧边导航', value: 'side' }, { label: '顶部导航', value: 'top' }])] }
   ]
 });
 byId('gallery-menu').replaceWith(menuBar);
@@ -55,11 +48,13 @@ byId('about-notification-toggle').addEventListener('change', event => {
 const demoButtons = document.querySelectorAll('.button-samples button:enabled');
 const buttonResult = byId('button-result');
 const initialResult = buttonResult.textContent;
+DesktopUIKit.setTooltip(byId('refresh-sample'), '刷新预览');
 let clicks = 0;
 for (const button of demoButtons) {
   button.addEventListener('click', () => {
     clicks++;
-    buttonResult.textContent = `最近点击「${button.textContent}」，共触发 ${clicks} 次。`;
+    const name = button.getAttribute('aria-label') || button.textContent.trim();
+    buttonResult.textContent = `最近点击「${name}」，共触发 ${clicks} 次。`;
     byId('clear-clicks').disabled = false;
   });
 }
@@ -70,6 +65,25 @@ byId('clear-clicks').addEventListener('click', () => {
   clicks = 0;
   buttonResult.textContent = initialResult;
   byId('clear-clicks').disabled = true;
+});
+
+const saveSample = byId('save-sample');
+const saveSampleStatus = byId('save-sample-status');
+const saveSampleLabel = saveSample.textContent;
+let completedSaves = 0;
+saveSample.addEventListener('click', () => {
+  if (saveSample.getAttribute('aria-busy') === 'true') return;
+  saveSample.setAttribute('aria-busy', 'true');
+  saveSample.setAttribute('aria-disabled', 'true');
+  saveSample.textContent = '保存中…';
+  saveSampleStatus.textContent = '正在模拟保存，请稍候。';
+  window.setTimeout(() => {
+    saveSample.textContent = saveSampleLabel;
+    saveSample.removeAttribute('aria-busy');
+    saveSample.removeAttribute('aria-disabled');
+    completedSaves++;
+    saveSampleStatus.textContent = `已完成第 ${completedSaves} 次模拟保存。`;
+  }, 1000);
 });
 
 function showFieldError(input, hint, error) {
@@ -90,10 +104,13 @@ function updateLevel() {
 level.addEventListener('input', updateLevel);
 DesktopUIKit.bindSlider(level);
 updateLevel();
-const timeout = byId('timeout');
-DesktopUIKit.bindNumberStepper(timeout);
-timeout.addEventListener('input', () => showFieldError(timeout, 'timeout-hint', 'timeout-error'));
+for (const id of ['timeout', 'retry-count']) {
+  const input = byId(id);
+  DesktopUIKit.bindNumberStepper(input);
+  input.addEventListener('input', () => showFieldError(input, id + '-hint', id + '-error'));
+}
 
+DesktopUIKit.bindSearchInput(byId('sample-search'));
 DesktopUIKit.bindPasswordInput(byId('proxy-password'), byId('toggle-password'));
 DesktopUIKit.bindShortcutInput(byId('shortcut'), byId('record-shortcut'), byId('clear-shortcut'));
 byId('extension-tags').append(DesktopUIKit.createTagInput({
@@ -160,6 +177,7 @@ updateCheckboxes();
 DesktopUIKit.bindPivot(byId('settings-pivot'));
 
 const search = byId('list-search');
+DesktopUIKit.bindSearchInput(search);
 const rows = [...byId('component-list').children];
 function filterRows() {
   const query = search.value.trim().toLowerCase();
@@ -167,14 +185,8 @@ function filterRows() {
     row.hidden = !row.querySelector('.manage-main').textContent.toLowerCase().includes(query);
   }
   byId('list-empty').hidden = rows.some(row => !row.hidden);
-  byId('clear-search').disabled = !search.value;
 }
 search.addEventListener('input', filterRows);
-byId('clear-search').addEventListener('click', () => {
-  search.value = '';
-  filterRows();
-  search.focus();
-});
 
 const dialogResult = byId('dialog-result');
 byId('preview-alert').addEventListener('click', async () => {
@@ -189,38 +201,66 @@ byId('preview-prompt').addEventListener('click', async () => {
   const text = await DesktopUIKit.showPrompt('请输入示例文本。', '示例', '输入框');
   dialogResult.textContent = text === null ? '已取消。' : `返回文本：“${text}”`;
 });
-const previewMenu = DesktopUIKit.bindContextMenu(byId('menu-sample'), {
-  label: '预览操作', trigger: byId('open-menu'),
-  items: [
-    { label: '打开提示框', onSelect: () => byId('preview-alert').click() },
-    { label: '打开确认框', onSelect: () => byId('preview-confirm').click() }
+const alertIcon = document.createElement('span');
+alertIcon.textContent = 'ⓘ';
+const menuStatus = byId('menu-result');
+const viewNames = { compact: '紧凑', comfortable: '宽松' };
+let showGrid = true;
+let viewMode = 'comfortable';
+function updateMenuStatus(action) {
+  menuStatus.textContent = `网格${showGrid ? '已开启' : '已关闭'} · ${viewNames[viewMode]}视图${action ? ' · ' + action : ''}`;
+  if (action && menuStatus.closest('[hidden]')) DesktopUIKit.showToast(action);
+}
+updateMenuStatus();
+const textInputTypes = ['text', 'search', 'password', 'number', 'url', 'email', 'tel'];
+const previewMenu = DesktopUIKit.bindContextMenu(document.querySelector('.content'), {
+  label: '预览操作',
+  shouldOpen: ({ target }) => {
+    if (target.isContentEditable || target instanceof HTMLTextAreaElement) return false;
+    return !(target instanceof HTMLInputElement && textInputTypes.includes(target.type));
+  },
+  items: () => [
+    { label: '打开提示框', icon: alertIcon, shortcut: 'Ctrl+I', onSelect: () => byId('preview-alert').click() },
+    { label: '打开确认框', icon: '✓', onSelect: () => byId('preview-confirm').click() },
+    { type: 'separator' },
+    { label: '显示网格', type: 'checkbox', checked: showGrid, onSelect: checked => {
+      showGrid = checked;
+      updateMenuStatus();
+    } },
+    { label: '视图密度', items: () => [radioMenu('视图密度', viewMode, mode => {
+      viewMode = mode;
+      updateMenuStatus();
+    }, Object.entries(viewNames).map(([value, label]) => ({ label, value })))] },
+    { type: 'separator' },
+    { label: '更多操作', items: [
+      { label: '导出预览', items: [
+        { label: '纯文本', onSelect: () => updateMenuStatus('已选择纯文本导出') },
+        { label: 'JSON', onSelect: () => updateMenuStatus('已选择 JSON 导出') },
+        { type: 'separator' },
+        { label: '导出为 PDF', disabled: true }
+      ] },
+      { label: '从模板新建', disabled: true, items: [{ label: '空白模板' }] }
+    ] },
+    { label: '重命名', shortcut: 'F2', disabled: true }
   ]
 });
-DesktopUIKit.setTooltip(byId('open-menu'), '使用 Shift+F10 也可展开菜单');
 
-const downloadProgress = byId('download-progress');
-const downloadStatus = byId('download-status');
-const downloadResult = byId('download-result');
-const startDownload = byId('start-download');
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-startDownload.addEventListener('click', async () => {
-  startDownload.disabled = true;
-  downloadResult.hidden = true;
-  downloadProgress.removeAttribute('value');
-  downloadStatus.textContent = '正在检查更新…';
-  await delay(1200);
+const progressRingSamples = byId('progress-ring-samples');
+const progressRingSize = byId('progress-ring-size');
+const progressRingSizeValue = byId('progress-ring-size-value');
+function updateProgressRingSize() {
+  const size = progressRingSize.value;
+  progressRingSamples.style.setProperty('--ds-progress-ring-size', size + 'px');
+  progressRingSizeValue.value = size + ' px';
+  progressRingSize.setAttribute('aria-valuetext', size + ' 像素');
+}
+DesktopUIKit.bindSlider(progressRingSize);
+progressRingSize.addEventListener('input', updateProgressRingSize);
+updateProgressRingSize();
 
-  const total = downloadProgress.max;
-  for (let downloaded = 0; downloaded <= total; downloaded += 4) {
-    downloadProgress.value = downloaded;
-    downloadStatus.textContent = `已下载 ${downloaded} / ${total} MB（${Math.round(downloaded / total * 100)}%）`;
-    if (downloaded < total) await delay(180);
-  }
-  downloadResult.replaceChildren(DesktopUIKit.createInfoBar({ severity: 'success', message: '更新包下载完成。' }));
-  downloadResult.hidden = false;
-  startDownload.textContent = '重新演示';
-  startDownload.disabled = false;
-});
+const sampleFlyouts = [...document.querySelectorAll('.flyout-samples [data-flyout-placement]')].map(trigger =>
+  DesktopUIKit.bindFlyout(trigger, byId(trigger.getAttribute('aria-controls')), { placement: trigger.dataset.flyoutPlacement })
+);
 
 const infoMessages = {
   info: '可以切换提示类型，比较颜色和图标。',
@@ -240,6 +280,9 @@ byId('severity').addEventListener('change', showInfo);
 byId('show-info').addEventListener('click', showInfo);
 showInfo();
 
+byId('toast-copy').addEventListener('click', () => DesktopUIKit.showToast('已复制到剪贴板'));
+byId('toast-save').addEventListener('click', () => DesktopUIKit.showToast('设置已保存'));
+
 function showPanel(focusHeading = false) {
   sidebar.closeOverlay();
   sizePicker.close();
@@ -247,6 +290,7 @@ function showPanel(focusHeading = false) {
   formatsPicker.close();
   menuBar.close();
   previewMenu.close();
+  for (const flyout of sampleFlyouts) flyout.close();
   const current = links.find(link => link.hash === location.hash) || links[0];
   const destination = destinations.get(current);
   const page = destination.closest('.ds-page');

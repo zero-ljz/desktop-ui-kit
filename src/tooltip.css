@@ -10,7 +10,6 @@
   border: 1px solid var(--ds-border-hover);
   border-radius: var(--ds-radius-sm);
   color: var(--ds-text-primary);
-  background-color: var(--ds-bg-elevated);
   box-shadow: var(--ds-shadow-md);
   font-size: 0.8rem;
   line-height: 1.35;

@@ -1,0 +1,30 @@
+/* Shared material for surfaces that float over other content. */
+:where(.ds-settings) :is(
+  .action-bar,
+  .ds-flyout,
+  .ds-menu-flyout,
+  .ds-toast-message,
+  .ds-tooltip,
+  .select-dropdown,
+  .sidebar-branch-flyout,
+  .sidebar-overflow
+),
+:where(.ds-settings) .app-container.sidebar-overlay-open > .sidebar {
+  background: var(--ds-bg-elevated);
+
+  @supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+    background: linear-gradient(var(--ds-bg-acrylic-highlight), transparent 70%), var(--ds-bg-acrylic);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    background: var(--ds-bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
+}

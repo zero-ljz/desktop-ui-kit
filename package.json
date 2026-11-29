@@ -21,10 +21,14 @@
     "./dialog.browser.js": "./dist/dialog.browser.js",
     "./tooltip": "./dist/tooltip.mjs",
     "./tooltip.browser.js": "./dist/tooltip.browser.js",
+    "./flyout": "./dist/flyout.mjs",
+    "./flyout.browser.js": "./dist/flyout.browser.js",
     "./menu": "./dist/menu.mjs",
     "./menu.browser.js": "./dist/menu.browser.js",
     "./info-bar": "./dist/info-bar.mjs",
-    "./info-bar.browser.js": "./dist/info-bar.browser.js"
+    "./info-bar.browser.js": "./dist/info-bar.browser.js",
+    "./toast": "./dist/toast.mjs",
+    "./toast.browser.js": "./dist/toast.browser.js"
   },
   "files": ["dist/ui.css", "dist/settings.css", "dist/*.mjs", "dist/*.browser.js", "examples/"],
   "scripts": {

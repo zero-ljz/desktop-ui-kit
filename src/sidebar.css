@@ -212,7 +212,6 @@
 :where(.ds-settings) .app-container.sidebar-overlay-open > .sidebar-overlay-dismiss { pointer-events: auto; }
 :where(.ds-settings) .app-container.sidebar-overlay-open > .sidebar {
   width: min(var(--ds-sidebar-width), 100%);
-  background-color: var(--ds-bg-secondary);
   border-inline-end: 1px solid var(--ds-border-hover);
   box-shadow: var(--ds-shadow-lg);
 }
@@ -456,7 +455,6 @@
   border: 1px solid var(--ds-border-hover);
   border-radius: var(--ds-radius-md);
   color: var(--ds-text-primary);
-  background: var(--ds-bg-elevated);
   box-shadow: var(--ds-shadow-lg);
 }
 @media (prefers-reduced-motion: no-preference) {

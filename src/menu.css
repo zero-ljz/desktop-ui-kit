@@ -22,7 +22,7 @@
   min-height: 32px;
 }
 
-:where(.ds-settings) :is(.ds-menu-heading:hover, .ds-menu-heading[aria-expanded="true"], .ds-menu-item:focus) {
+:where(.ds-settings) :is(.ds-menu-heading:hover, .ds-menu-item:focus, :is(.ds-menu-heading, .ds-menu-item)[aria-expanded="true"]) {
   background-color: var(--ds-bg-hover);
 }
 
@@ -45,17 +45,9 @@
   overscroll-behavior: contain;
   border: 1px solid var(--ds-border-hover);
   border-radius: var(--ds-radius-md);
-  background: var(--ds-bg-elevated);
   color: var(--ds-text-primary);
   box-shadow: var(--ds-shadow-lg);
   font-family: var(--ds-font-sans);
-}
-
-@supports (backdrop-filter: blur(20px)) {
-  :where(.ds-settings) .ds-menu-flyout {
-    background: var(--ds-bg-action-bar);
-    backdrop-filter: blur(20px) saturate(150%);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -69,33 +61,89 @@
 }
 
 :where(.ds-settings) .ds-menu-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--ds-menu-leading-width, 0px)
+    minmax(0, 1fr) auto var(--ds-menu-arrow-width, 0px);
   align-items: center;
   width: 100%;
   min-height: 32px;
   padding: 5px 12px;
+}
+
+:where(.ds-settings) .ds-menu-with-leading { --ds-menu-leading-width: 28px; }
+:where(.ds-settings) .ds-menu-with-submenus { --ds-menu-arrow-width: 18px; }
+
+:where(.ds-settings) .ds-menu-checkbox {
+  grid-area: 1 / 1;
+  margin: 0;
+  pointer-events: none;
+}
+
+:where(.ds-settings) .ds-menu-item[aria-disabled="true"] .ds-menu-checkbox {
+  opacity: .55;
+}
+
+:where(.ds-settings) .ds-menu-icon {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+}
+
+:where(.ds-settings) .ds-menu-icon > :is(svg, img) {
+  display: block;
+  max-width: 16px;
+  max-height: 16px;
+}
+
+:where(.ds-settings) .ds-menu-label {
+  grid-area: 1 / 2;
   overflow-wrap: anywhere;
 }
 
-:where(.ds-settings) .ds-menu-with-checks .ds-menu-item {
-  position: relative;
-  padding-inline-start: 34px;
+:where(.ds-settings) .ds-menu-shortcut {
+  grid-area: 1 / 3;
+  margin-inline-start: clamp(8px, 3vw, 24px);
+  max-inline-size: 35vw;
+  color: var(--ds-text-secondary);
+  font: inherit;
+  font-size: .75rem;
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
-:where(.ds-settings) .ds-menu-item[aria-checked="true"]::before {
+:where(.ds-settings) .ds-menu-item[role="menuitemradio"][aria-checked="true"]::before {
   content: "";
-  position: absolute;
-  inset-inline-start: 12px;
+  grid-area: 1 / 1;
   width: 6px;
   height: 11px;
+  margin-inline-start: 7px;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
 }
 
+:where(.ds-settings) .ds-menu-arrow {
+  grid-area: 1 / 4;
+  justify-self: end;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+:where(.ds-settings) :is([data-ds-menu-side="left"], .ds-menu-flyout[dir="rtl"] .ds-menu-item:not([data-ds-menu-side])) .ds-menu-arrow {
+  transform: rotate(-135deg);
+}
+
 :where(.ds-settings) .ds-menu-item[aria-disabled="true"] {
   color: var(--ds-text-tertiary);
 }
+
+:where(.ds-settings) .ds-menu-item[aria-disabled="true"] .ds-menu-shortcut { color: inherit; }
 
 :where(.ds-settings) .ds-menu-flyout [role="separator"] {
   margin: 4px 8px;
@@ -104,7 +152,7 @@
 
 @media (forced-colors: active) {
   :where(.ds-settings) .ds-menu-item[aria-disabled="true"] { color: GrayText; }
-  :where(.ds-settings) :is(.ds-menu-heading[aria-expanded="true"], .ds-menu-item:focus) {
+  :where(.ds-settings) :is(:is(.ds-menu-heading, .ds-menu-item)[aria-expanded="true"], .ds-menu-item:focus) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

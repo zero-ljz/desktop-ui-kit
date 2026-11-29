@@ -1,0 +1,31 @@
+:where(.ds-settings) .ds-toast {
+  position: fixed;
+  z-index: 900;
+  inset-inline: 0;
+  inset-block-end: max(var(--ds-toast-bottom, 24px), env(safe-area-inset-bottom, 0px));
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: min(28rem, calc(100% - 32px));
+  pointer-events: none;
+}
+
+:where(.ds-settings) .ds-toast-message {
+  display: block;
+  padding: 9px 18px;
+  border: 1px solid var(--ds-border-hover);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-md);
+  color: var(--ds-text-primary);
+  font-size: .9rem;
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ds-settings) .ds-toast-message { animation: ds-toast-enter 180ms ease-out; }
+
+  @keyframes ds-toast-enter {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+}

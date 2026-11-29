@@ -1,6 +1,6 @@
 # Desktop UI Kit
 
-Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于使用 WebView 构建界面的应用，无需依赖前端框架。侧栏、操作栏、分组卡片、设置行、管理列表和表单控件都可单独使用 CSS。自绘下拉框、消息框、工具提示、菜单和内联提示条可按需引入原生 JavaScript 模块。
+Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于使用 WebView 构建界面的应用，无需依赖前端框架。侧栏、操作栏、分组卡片、设置行、管理列表和表单控件都可单独使用 CSS。自绘下拉框、消息框、工具提示、浮出面板、菜单、内联提示条和轻提示可按需引入原生 JavaScript 模块。
 
 ## 构建和预览
 
@@ -29,6 +29,8 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 ```
 
 开关使用原生 `checked`、`disabled` 和 `change`。表单值保存由宿主应用处理。可在根元素上覆盖 `--ds-accent`、`--ds-font-sans`、`--ds-radius-md` 等变量。宿主可将窗口背景设为 `var(--ds-bg-primary)`，也可以提供系统窗口材质。
+
+菜单、下拉列表、浮出面板、工具提示、轻提示、操作栏和覆盖式导航共用亚克力背景，颜色跟随浅色和深色主题。可用 `--ds-bg-acrylic` 和 `--ds-bg-acrylic-highlight` 调整底色和高光。浏览器不支持背景模糊，或系统要求降低透明度、启用高对比度时，组件会使用实色背景。
 
 `.ds-settings` 范围内的横向和纵向滚动条使用 `#8b8b8b` 滑块和透明轨道。Chromium 和 WebView2 中，平时只显示 2 px 的滑块，悬停时加宽到 6 px。Firefox 使用同色的原生细滚动条。侧栏沿用独立的滚动条样式。
 
@@ -78,21 +80,41 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 
 要让保存提示悬浮在内容区右下角，给同级页脚加上 `class="action-bar action-bar-floating"`。浮条最宽 520px，内容区空间不足时自动缩窄。窗口宽度降到 900px 及以下时，浮条靠右留出 28px。使用悬浮布局时，给滚动内容底部留出浮条的空间，方便操作最后一项设置。
 
+## 按钮
+
+在 `.btn` 上添加 `.btn-subtle` 可显示透明底色的低强调按钮。悬停时出现底色，键盘聚焦时显示焦点框。添加 `.btn-icon` 可将按钮设为方形，两种样式可以组合。纯图标按钮用 `aria-label` 写出操作名称，并给装饰图标加上 `aria-hidden="true"`。可用 `setTooltip` 在悬停和聚焦时提示操作。
+
+图库的「按钮与操作 → 异步保存」演示了模拟保存。等待时按钮显示「保存中…」和 `aria-disabled="true"`，保留键盘焦点。点击处理先检查忙碌状态，拦住重复触发。完成后恢复按钮，并由旁边的状态区域播报结果。
+
 ## 桌面输入控件
 
-图库的「文本与数值」提供密码、快捷键、标签、滑块、日期和时间输入，「选择控件」提供文件、目录和颜色选择器。日期和时间直接使用带 `.input-text` 的原生 `date`、`time` 输入框，通过 `min` 和 `max` 限定范围。
+图库的「文本与数值」提供搜索框、密码、快捷键、标签、滑块、日期和时间输入，「选择控件」提供文件、目录和颜色选择器。日期和时间直接使用带 `.input-text` 的原生 `date`、`time` 输入框，通过 `min` 和 `max` 限定范围。
+
+图库的「文本与数值 → 文本输入」并排展示同一文本框的可编辑、只读和禁用状态。在 `.input-text` 上使用原生 `readonly` 可保留聚焦和复制，使用 `disabled` 会跳过 Tab 焦点，也不会提交该字段。
+
+在 `.search-box` 中放入带 `.input-text` 的原生搜索框，并用 `<label>` 或 `aria-label` 提供可访问名称。图库的「列表与折叠 → 可筛选列表」演示实时筛选。
+
+```html
+<label for="item-search">搜索项目</label>
+<div class="search-box">
+  <input class="input-text" id="item-search" name="q" type="search" placeholder="输入关键词">
+</div>
+```
+
+从 `desktop-ui-kit/inputs` 导入 `bindSearchInput` 并传入该输入框。绑定后，有内容时显示清除按钮，也可在框内按 Esc 清空。两种操作都会触发 `input` 和 `change` 事件，焦点留在输入框。实时筛选可监听 `input`，表单搜索可直接使用原生提交。
 
 滑块直接使用带 `.slider` 的原生 `range` 输入框，配合同级行内的 `.slider-value` 显示数值。滑轨已过部分填充主题色，滑块圆环颜色跟随主题。
 
 图库的「文本与数值 → 请求超时」演示带内联按钮的数值步进框，「选择控件 → 图库主题」演示通过底色和边框标记当前选项的分段选择器。
 
-将原生数字框放在 `.number-stepper` 中。用户可以直接输入、点击微调箭头或使用上下方向键。`min`、`max` 和 `step` 控制范围及步长，可用 `valueAsNumber` 读取数值。单位写在字段标签或说明中。
+将原生数字框放在 `.number-stepper` 中。用户可以直接输入、点击微调箭头或使用上下方向键。`min`、`max` 和 `step` 控制范围及步长，可用 `valueAsNumber` 读取数值。要在数值旁显示单位，在输入框后添加 `.number-stepper-unit`。单位也写入字段标签或通过 `aria-describedby` 关联的说明，视觉后缀可用 `aria-hidden="true"` 避免重复朗读。
 
 ```html
 <label for="timeout">请求超时（秒）</label>
 <span class="number-stepper">
   <input type="number" id="timeout" name="timeout" min="0.5" max="60" step="0.5"
          value="5">
+  <span class="number-stepper-unit" aria-hidden="true">秒</span>
 </span>
 ```
 
@@ -112,6 +134,7 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 
 | 方法 | 用法 |
 | --- | --- |
+| `bindSearchInput(input, { clearLabel } = {})` | `clearLabel` 设置清除按钮的可访问名称，默认是「清空搜索」。直接修改 `input.value` 后调用返回对象的 `refresh()`，`destroy()` 移除自定义清除按钮并恢复原生行为。 |
 | `bindPathPicker(input, button, options)` | `kind` 可选 `file` 或 `directory`。浏览器预览显示所选名称，也可手动输入路径。桌面宿主可传入 `choose({ kind, value })` 返回完整路径，支持 Promise。返回 `null` 或取消选择时保留原值。打开失败可通过 `onError(error)` 处理。 |
 | `bindShortcutInput(input, record, clear)` | 点击输入框或录入按钮开始，也可聚焦输入框后按 Enter。Esc 或移开焦点取消，清除按钮移除当前组合。宿主读取文本框中的值，自行注册快捷键。 |
 | `bindPasswordInput(input, button)` | 将 `type="password"` 输入框与「显示密码」按钮绑定。切换显隐时保留输入值。 |
@@ -214,37 +237,82 @@ pivot.setValue('alerts');
 
 ## WinUI 3 风格菜单
 
-图库顶部的「分类」菜单可跳转到各组示例。在「菜单与反馈」右键单击上下文菜单示例行，或点击「打开菜单」，可从菜单调出提示框或确认框。键盘用户可在该按钮上按 Shift+F10 或菜单键打开上下文菜单。方向键移动焦点，Enter 或空格执行命令，Esc 关闭菜单并返回触发位置。
+图库顶部的「分类」菜单可跳转到各组示例。在图库主内容区右键单击或按 Shift+F10，可打开同一组示例菜单。文本输入框保留原生编辑菜单。「菜单与反馈」展示勾选和单选的当前状态。
 
-菜单栏和上下文菜单共用菜单项格式。传入 `items` 数组，或传入每次展开时返回数组的函数。用 `disabled` 控制命令可用性，用布尔值 `checked` 显示勾选状态，点击时由 `onSelect` 更新应用数据。
+菜单栏和上下文菜单共用菜单项格式。每一级的 `items` 可传数组，也可传每次展开时返回数组的函数。
+
+- 普通命令使用 `{ label, onSelect }`。可用 `icon` 传入文字符号或装饰用的 DOM 元素，例如 SVG 图标。组件会克隆图标元素。
+- `shortcut` 显示快捷键提示，如 `'Ctrl+S'`。实际的快捷键由应用绑定。
+- `{ type: 'separator' }` 添加分隔线。任何普通命令、勾选项、单选项或子菜单入口均可用 `disabled: true` 禁用。
+- `{ type: 'checkbox', label, checked, onSelect }` 创建独立开关，外观与图库的复选框一致。`onSelect(nextChecked)` 接收切换后的值。已有的 `{ label, checked, onSelect }` 写法也可显示复选框，回调不带参数。
+- `{ type: 'radio-group', label, value, items, onChange }` 创建互斥单选组。组名 `label` 可选，`items` 是各自带唯一 `value` 的选项数组。当前所选项前显示勾号，用户改选时调用 `onChange(value)`。
+- `{ label, items }` 创建子菜单，子菜单可继续嵌套。鼠标悬停或点击均可展开。键盘用上下方向键移动，向右进入子菜单，向左或按 Esc 返回上一级，Enter 或空格执行。根菜单按 Esc 返回触发位置，Tab 关闭整组菜单并继续浏览。
+
+自定义图标、复选框和单选勾号共用菜单左侧的一列。复选项和单选项优先显示各自的状态。勾选和单选状态由应用保存，可在回调中更新应用数据，并用 `items` 函数在每次打开时读取当前值。
 
 ```js
 import { createMenuBar, bindContextMenu } from 'desktop-ui-kit/menu';
 
-const items = [
-  { label: '按钮与操作', onSelect: () => { location.hash = 'buttons'; } },
-  { label: '菜单与反馈', onSelect: () => { location.hash = 'feedback'; } }
+let showGrid = true;
+let density = 'comfortable';
+const items = () => [
+  { label: '保存', icon: '↓', shortcut: 'Ctrl+S', onSelect: () => console.log('保存') },
+  { type: 'separator' },
+  { type: 'checkbox', label: '显示网格', checked: showGrid,
+    onSelect: checked => { showGrid = checked; } },
+  { label: '视图密度', items: () => [
+    { type: 'radio-group', value: density, onChange: value => { density = value; },
+      items: [{ label: '紧凑', value: 'compact' }, { label: '宽松', value: 'comfortable' }] }
+  ] },
+  { label: '重命名', shortcut: 'F2', disabled: true }
 ];
-const bar = createMenuBar({ menus: [{ label: '分类', items }] });
+const bar = createMenuBar({ menus: [{ label: '操作', items }] });
 document.querySelector('#gallery-menu').replaceWith(bar);
 
-const context = bindContextMenu(document.querySelector('#menu-sample'), {
-  label: '切换分类', trigger: document.querySelector('#open-menu'), items
+const context = bindContextMenu(document.querySelector('.content'), {
+  label: '操作', items
 });
 ```
 
-把菜单栏和触发元素放在 `.ds-settings` 内以继承主题。`trigger` 可选，传入按钮即可用单击打开同一菜单。省略时，目标元素本身可通过键盘打开菜单。用 `bar.close()` 或 `context.close()` 主动收起，用 `context.destroy()` 解除绑定。离线 HTML 加载 `dist/menu.browser.js` 后可通过 `DesktopUIKit` 调用这两个组件。
+把菜单栏和触发元素放在 `.ds-settings` 内以继承主题。`trigger` 可选，传入按钮即可用单击打开同一菜单。省略时，目标元素本身可通过键盘打开菜单。可用 `shouldOpen(event)` 筛选右键和键盘事件，返回 `false` 时保留原来的行为。用 `bar.close()` 或 `context.close()` 主动收起，用 `context.destroy()` 解除绑定。离线 HTML 加载 `dist/menu.browser.js` 后可通过 `DesktopUIKit` 调用这两个组件。
 
-## 进度条
+## 进度条与进度环
 
 在 `.ds-settings` 中给原生 `<progress>` 加上 `.progress-bar` 即可使用。省略 `value` 时，进度条显示移动的色块，系统开启“减少动态效果”时色块静止。总量已知后，设置 `max` 和 `value` 即可显示完成比例。
 
 ```html
 <label for="download">下载更新</label>
-<progress class="progress-bar" id="download" max="80" value="32"></progress>
+<div class="progress-bar-display">
+  <span class="progress-percentage" aria-hidden="true">40%</span>
+  <progress class="progress-bar" id="download" max="80" value="32"></progress>
+</div>
 ```
 
-图库「菜单与反馈 → 进度条」提供离线下载演示。点击「开始演示」可查看检查更新、显示下载进度和完成提示的全过程。
+给原生 `<progress>` 加上 `.progress-ring` 可以显示环形进度。设置 `max` 和 `value` 会显示对应的弧长，省略 `value` 时环会旋转。对于不支持 CSS 数值型 `attr()` 的浏览器，可以用 `--ds-progress-ring-percent` 提供同一百分比。环的默认直径为 20px，可以通过 `--ds-progress-ring-size` 调整。
+
+```html
+<label for="sync-progress">同步文件</label>
+<div class="progress-ring-display" style="--ds-progress-ring-size: 56px">
+  <progress class="progress-ring" id="sync-progress" max="100" value="64" style="--ds-progress-ring-percent: 64%"></progress>
+  <span class="progress-percentage" aria-hidden="true">64%</span>
+</div>
+```
+
+确定态的百分比文字可以用 `.progress-percentage` 显示。进度条左上方用小字号显示百分比，进度环在圆心显示百分比，可用直径不足 3rem 时自动隐藏。更新进度值时，同时更新这段文字。
+
+两个组件都可以用 `aria-disabled="true"` 显示灰色静止的禁用状态，并支持系统高对比度和“减少动态效果”。打开图库的「菜单与反馈 → 进度条与进度环」即可看到三种状态，并用滑块调整进度环尺寸。
+
+## 徽章
+
+在 `.ds-settings` 内给 `<span>` 添加 `.ds-badge`，即可显示状态文字或计数。徽章使用 `ui.css` 中的主题样式，无需加载脚本。用 `data-tone` 选择 `accent`（强调）、`success`（成功）、`warning`（警告）或 `error`（错误），省略时使用中性色。
+
+```html
+<span class="ds-badge" data-tone="success">已同步</span>
+收件箱 <span class="ds-badge" data-tone="accent">3</span>
+<span class="ds-badge ds-badge-dot" data-tone="success" aria-hidden="true"></span> 服务在线
+```
+
+将 `.ds-badge-dot` 与 `.ds-badge` 一起使用可显示圆点。圆点是装饰，请在旁边提供状态文字，并给圆点加上 `aria-hidden="true"`。可用 `hidden` 属性控制徽章显隐。图库的「反馈与弹层 → 徽章」展示了三种用法。
 
 ## 消息框
 
@@ -266,6 +334,34 @@ const name = await showPrompt('输入书架名称。', '我的书架', '重命�
 
 从 `desktop-ui-kit/tooltip` 导入 `setTooltip` 和 `clearTooltip`。例如 `setTooltip(button, '展开导航', { placement: 'right' })`。文字也可以是回调函数。键盘聚焦和鼠标悬停都能显示提示，按 Esc 可收起。用 `clearTooltip(button)` 解除绑定。离线 HTML 加载 `dist/tooltip.browser.js` 后可调用 `DesktopUIKit.setTooltip`。缩窄示例窗口后，在侧栏导航项上试用。
 
+## 浮出面板（Flyout）
+
+在 `.ds-settings` 内把面板放在触发按钮后面，为面板添加 `aria-labelledby` 或 `aria-label`。面板可以包含文字、表单和操作按钮。
+
+```html
+<button class="btn" id="open-options" type="button">预览选项</button>
+<div id="preview-options" aria-labelledby="options-title" hidden>
+  <h2 class="ds-flyout-title" id="options-title">预览选项</h2>
+  <p class="ds-flyout-content">调整当前预览的显示方式。</p>
+  <div class="ds-flyout-actions">
+    <button class="btn" type="button" data-flyout-close>关闭</button>
+  </div>
+</div>
+```
+
+```js
+import { bindFlyout } from 'desktop-ui-kit/flyout';
+
+const flyout = bindFlyout(document.querySelector('#open-options'),
+  document.querySelector('#preview-options'), { placement: 'right' });
+```
+
+`placement` 可取 `top`、`right`、`bottom`（默认）或 `left`。空间不足时会尝试换边，必要时缩小面板并让内容在内部滚动。触发按钮滚出可见区域时，面板会自动关闭。
+
+打开时焦点进入面板，可用 `autofocus` 指定初始控件。再次点击触发按钮、点击外部、把焦点移出面板和触发按钮、按 Esc 或点击带 `data-flyout-close` 的按钮即可关闭。面板内的上下文菜单打开时，按 Esc 会先关闭菜单，再按一次才关闭面板。按 Esc 或从面板内关闭时，焦点会回到触发按钮。
+
+可调用 `flyout.open()`、`flyout.close()` 和 `flyout.destroy()`。离线 HTML 加载 `dist/flyout.browser.js` 后可调用 `DesktopUIKit.bindFlyout`。图库「菜单与反馈 → 浮出面板」演示上、右、下、左四个方向。
+
 ## WinUI 3 风格的内联提示条（InfoBar）
 
 在图库的「菜单与反馈」中切换提示类型，可比较信息、成功、警告和错误四种提示条。关闭提示条后，点击「显示提示」可再次预览。
@@ -284,6 +380,22 @@ document.querySelector('#lists').append(bar);
 ```
 
 `severity` 可取 `info`（默认）、`success`、`warning` 或 `error`。标题、操作按钮和关闭按钮均可省略。用 `bar.setMessage(text)` 更新正文，用 `bar.hidden` 控制显隐。设置 `closable: true` 后，点击关闭按钮会隐藏提示条，并调用可选的 `onClose`，宿主可在这里恢复焦点。离线 HTML 加载 `dist/info-bar.browser.js` 后，通过 `DesktopUIKit.createInfoBar(...)` 创建组件并挂载到 `.ds-settings` 内。
+
+## 轻提示（Toast）
+
+轻提示适合「已复制」或「设置已保存」这类简短的操作反馈。它在窗口底部居中显示，随主题切换配色，播报消息时保持当前键盘焦点。同一窗口内的新消息会替换上一条，并重新计时。
+
+轻提示从下方轻微上移并淡入。系统要求减少动态效果时直接显示。
+
+```js
+import { showToast } from 'desktop-ui-kit/toast';
+
+showToast('已复制到剪贴板');
+```
+
+离线 HTML 加载 `dist/toast.browser.js` 后可调用 `DesktopUIKit.showToast(...)`。默认从当前焦点所在的 `.ds-settings` 继承主题，也可以传入 `{ root }` 指定组件根节点。提示默认显示 3 秒，可用 `{ duration: 5000 }` 指定毫秒数。如果窗口底部有操作栏，可在根节点设置 `--ds-toast-bottom` 调整距底部的距离。
+
+在图库的「反馈与弹层 → 轻提示」里，可点击「模拟复制」或「模拟保存」试用。
 
 ## 表单错误与管理列表
 

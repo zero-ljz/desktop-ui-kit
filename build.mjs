@@ -21,9 +21,13 @@ const css = [
   await read('./src/dialog.css'),
   await read('./src/list.css'),
   await read('./src/pivot.css'),
+  await read('./src/badge.css'),
   await read('./src/tooltip.css'),
+  await read('./src/flyout.css'),
   await read('./src/menu.css'),
-  await read('./src/info-bar.css')
+  await read('./src/info-bar.css'),
+  await read('./src/toast.css'),
+  await read('./src/acrylic.css')
 ].join('\n\n');
 
 await mkdir(new URL('./dist/', import.meta.url), { recursive: true });
@@ -34,14 +38,16 @@ console.log(`Built dist/ui.css and dist/settings.css (${Buffer.byteLength(css)} 
 
 for (const [name, exports] of [
   ['scrollbars', 'bindScrollbarMotion'],
-  ['inputs', 'bindNumberStepper, bindSlider, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
+  ['inputs', 'bindNumberStepper, bindSearchInput, bindSlider, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
   ['select', 'createSelect, bindEditableSelect, createMultiSelect'],
   ['pivot', 'bindPivot'],
   ['sidebar', 'bindSidebar'],
   ['dialog', 'showModal, showAlert, showConfirm, showPrompt'],
   ['tooltip', 'setTooltip, clearTooltip'],
+  ['flyout', 'bindFlyout'],
   ['menu', 'createMenuBar, bindContextMenu'],
-  ['info-bar', 'createInfoBar']
+  ['info-bar', 'createInfoBar'],
+  ['toast', 'showToast']
 ]) {
   const source = await read(`./src/${name}.js`);
   await writeFile(new URL(`./dist/${name}.mjs`, import.meta.url), `${source}\nexport { ${exports} };\n`);
