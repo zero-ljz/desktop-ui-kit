@@ -143,6 +143,39 @@
 :where(.ds-settings) .settings-expander-content {
   border-top: 1px solid var(--ds-border);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+    :where(.ds-settings) .settings-expander {
+      --ds-expander-duration: 150ms;
+      --ds-expander-easing: ease-in-out;
+    }
+    :where(.ds-settings) .settings-expander[open] {
+      --ds-expander-duration: 190ms;
+      --ds-expander-easing: ease-out;
+    }
+    :where(.ds-settings) .settings-expander > summary .settings-expander-chevron {
+      transition: transform var(--ds-expander-duration) var(--ds-expander-easing);
+    }
+    :where(.ds-settings) .settings-expander::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      interactivity: inert;
+      transition:
+        block-size var(--ds-expander-duration) var(--ds-expander-easing),
+        content-visibility var(--ds-expander-duration) allow-discrete,
+        overflow var(--ds-expander-duration) step-start allow-discrete;
+    }
+    :where(.ds-settings) .settings-expander[open]::details-content {
+      block-size: auto;
+      overflow: visible;
+      interactivity: auto;
+      transition-timing-function: var(--ds-expander-easing), linear, step-end;
+    }
+  }
+}
+
 :where(.ds-settings) .winui-checkbox-option {
   display: flex;
   align-items: flex-start;
@@ -835,6 +868,9 @@
   background: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
+  :where(.ds-settings) .progress-bar:not(:indeterminate)::-webkit-progress-value {
+    transition: inline-size 120ms linear;
+  }
   :where(.ds-settings) .progress-bar:indeterminate {
     animation: ds-progress-travel 1.5s ease-in-out infinite;
   }

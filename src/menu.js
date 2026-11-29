@@ -19,13 +19,16 @@ function positionMenu(popup, anchor, point) {
   if (left + width > right) left = (point ? point.x : rect.right) - width;
   if (top + height > bottom) {
     const above = (point ? point.y : rect.top - 4) - height;
-    if (above >= edge || above + height - edge > bottom - top) top = above;
+    if (above >= edge || above + height - edge > bottom - top) {
+      top = above;
+      popup.style.setProperty('--ds-menu-enter-offset', '3px');
+    }
   }
   popup.style.left = Math.max(edge, Math.min(left, right - width)) + 'px';
   popup.style.top = Math.max(edge, Math.min(top, bottom - height)) + 'px';
 }
 
-function openMenu({ owner, label, items, point, returnTo = owner, toggleOnClick = false, last = false, switchMenu }) {
+function openMenu({ owner, label, items, point, returnTo = owner, toggleOnClick = false, last = false, switchMenu, animate = true }) {
   const commands = typeof items === 'function' ? items() : items;
   activeMenu?.close(false);
   if (!commands?.some(item => item.type !== 'separator')) return;
@@ -87,6 +90,7 @@ function openMenu({ owner, label, items, point, returnTo = owner, toggleOnClick 
   host.append(popup);
   popup.showPopover?.();
   positionMenu(popup, returnTo, point);
+  if (animate) popup.classList.add('ds-menu-flyout-enter');
   owner.setAttribute('aria-controls', popup.id);
   owner.setAttribute('aria-expanded', 'true');
   activeMenu = { owner, close };
@@ -132,9 +136,10 @@ function createMenuBar({ label = '菜单栏', menus = [] } = {}) {
     Array.from(bar.children).forEach((heading, i) => { heading.tabIndex = i === index ? 0 : -1; });
   }
   function openHeading(index, last = false) {
+    const animate = activeMenu?.owner.parentElement !== bar;
     selectHeading(index);
     openMenu({
-      owner: bar.children[index], label: menus[index].label, items: menus[index].items, last, toggleOnClick: true,
+      owner: bar.children[index], label: menus[index].label, items: menus[index].items, last, toggleOnClick: true, animate,
       switchMenu: key => openHeading(moveIndex(index, key, menus.length))
     });
   }

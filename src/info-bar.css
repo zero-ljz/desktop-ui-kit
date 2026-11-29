@@ -25,6 +25,16 @@
   --ds-info-bar-surface: var(--ds-danger-surface);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ds-settings) .ds-info-bar:not([hidden], [data-severity="error"]) {
+    animation: ds-info-bar-enter 150ms ease-out;
+  }
+  @keyframes ds-info-bar-enter {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+  }
+}
+
 :where(.ds-settings) .ds-info-bar-icon {
   display: grid;
   place-items: center;

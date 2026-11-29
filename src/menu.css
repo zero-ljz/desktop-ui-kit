@@ -58,6 +58,16 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ds-settings) .ds-menu-flyout-enter {
+    animation: ds-menu-enter 130ms ease-out;
+  }
+  @keyframes ds-menu-enter {
+    from { opacity: 0; transform: translateY(var(--ds-menu-enter-offset, -3px)); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 :where(.ds-settings) .ds-menu-item {
   display: flex;
   align-items: center;
