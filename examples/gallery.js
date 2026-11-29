@@ -1,5 +1,7 @@
 'use strict';
 
+DesktopUIKit.bindScrollbarMotion();
+
 const byId = id => document.getElementById(id);
 const links = [...document.querySelectorAll('.sidebar a.sidebar-item')];
 const destinations = new Map(links.map(link => [link, byId(link.hash.slice(1))]));

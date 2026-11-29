@@ -471,7 +471,6 @@
   height: 2.75rem;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
   padding: 2px 6px;
   cursor: text;
 }
@@ -708,7 +707,7 @@
 :where(.ds-settings) .number-stepper:focus-within {
   background-color: var(--ds-bg-elevated);
 }
-:where(.ds-settings) .number-stepper:has(> .number-clear):has(> input:enabled) {
+:where(.ds-settings) .number-stepper:has(> .number-spin):has(> input:enabled) {
   cursor: text;
 }
 :where(.ds-settings) .number-stepper > input {
@@ -736,7 +735,7 @@
   -webkit-appearance: none;
   margin: 0;
 }
-:where(.ds-settings) :is(.number-spin, .number-clear) {
+:where(.ds-settings) .number-spin {
   display: grid;
   place-items: center;
   flex: none;
@@ -752,23 +751,6 @@
   cursor: default;
   user-select: none;
 }
-:where(.ds-settings) .number-stepper:not(:focus-within) > .number-clear,
-:where(.ds-settings) .number-clear:disabled,
-:where(.ds-settings) .number-stepper > input:is(:disabled, [readonly]) ~ .number-clear {
-  visibility: hidden;
-}
-:where(.ds-settings) .number-clear::before,
-:where(.ds-settings) .number-clear::after {
-  content: '';
-  grid-area: 1 / 1;
-  width: 11px;
-  height: 1px;
-  background: currentColor;
-  transform: rotate(45deg);
-}
-:where(.ds-settings) .number-clear::after {
-  transform: rotate(-45deg);
-}
 :where(.ds-settings) .number-spin::before {
   content: '';
   width: 7px;
@@ -780,10 +762,10 @@
 :where(.ds-settings) .number-spin-down::before {
   transform: translateY(-2px) rotate(135deg);
 }
-:where(.ds-settings) :is(.number-spin, .number-clear):enabled:hover {
+:where(.ds-settings) .number-spin:enabled:hover {
   background: var(--ds-bg-hover);
 }
-:where(.ds-settings) :is(.number-spin, .number-clear):enabled:active {
+:where(.ds-settings) .number-spin:enabled:active {
   background: var(--ds-bg-active);
   color: var(--ds-text-secondary);
 }
@@ -1056,11 +1038,6 @@
   }
   :where(.ds-settings) .segmented-control input:focus-visible + span {
     outline-color: CanvasText;
-  }
-  :where(.ds-settings) .number-clear::before,
-  :where(.ds-settings) .number-clear::after {
-    forced-color-adjust: none;
-    background: ButtonText;
   }
   :where(.ds-settings) :is(.toggle-switch, .winui-checkbox, .radio-input, .slider) {
     appearance: auto;

@@ -26,28 +26,116 @@
   color-scheme: var(--ds-color-scheme);
 }
 
-/* Native scrollbars: thin track, transparent background, thumb darkens on hover. */
+/* Preserve the native fallback for the sidebar and system contrast themes. */
 :where(.ds-settings, .ds-settings *) {
   scrollbar-color: var(--ds-border-hover) transparent;
   scrollbar-width: thin;
 }
-:where(.ds-settings) ::-webkit-scrollbar,
-:where(.ds-settings)::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+:where(.ds-settings, .ds-settings *):where(.sidebar, .sidebar *) {
+  &::-webkit-scrollbar { width: 12px; height: 12px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--ds-border-hover) padding-box;
+  }
+  &::-webkit-scrollbar-thumb:hover { background-color: var(--ds-text-tertiary); }
 }
-:where(.ds-settings) ::-webkit-scrollbar-track,
-:where(.ds-settings)::-webkit-scrollbar-track {
-  background: transparent;
+
+@property --ds-scrollbar-vertical {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
-:where(.ds-settings) ::-webkit-scrollbar-thumb,
-:where(.ds-settings)::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 6px;
-  background-color: var(--ds-border-hover);
-  background-clip: padding-box;
+@property --ds-scrollbar-horizontal {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
-:where(.ds-settings) ::-webkit-scrollbar-thumb:hover,
-:where(.ds-settings)::-webkit-scrollbar-thumb:hover {
-  background-color: var(--ds-text-tertiary);
+
+@media (forced-colors: none) {
+  :where(.ds-settings, .ds-settings *, html:has(> body.ds-settings)):not(:where(.sidebar, .sidebar *)) {
+    --ds-scrollbar-color: #8b8b8b;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ds-scrollbar-color) transparent;
+
+    @supports selector(::-webkit-scrollbar) {
+      /* Non-auto standard properties override the Chromium pseudo-elements. */
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+        background: transparent;
+      }
+      &::-webkit-scrollbar-track,
+      &::-webkit-scrollbar-corner { background: transparent; }
+      &::-webkit-scrollbar-button { display: none; }
+
+      &::-webkit-scrollbar-thumb {
+        min-width: 18px;
+        min-height: 18px;
+        border: 2px solid transparent;
+        border-radius: 5px;
+        background: linear-gradient(var(--ds-scrollbar-color) 0 0) center / var(--ds-scrollbar-thumb-size) no-repeat padding-box;
+      }
+      &::-webkit-scrollbar-thumb:vertical,
+      &::-webkit-scrollbar-button:vertical { --ds-scrollbar-vertical: inherit; }
+      &::-webkit-scrollbar-thumb:horizontal,
+      &::-webkit-scrollbar-button:horizontal { --ds-scrollbar-horizontal: inherit; }
+      &::-webkit-scrollbar-thumb:vertical {
+        --ds-scrollbar-thumb-size: calc(2px + 4px * var(--ds-scrollbar-vertical, 0)) 100%;
+      }
+      &::-webkit-scrollbar-thumb:horizontal {
+        --ds-scrollbar-thumb-size: 100% calc(2px + 4px * var(--ds-scrollbar-horizontal, 0));
+      }
+
+      /* Keep the button positions fixed while their arrows fade in and out. */
+      &::-webkit-scrollbar-button:start:decrement,
+      &::-webkit-scrollbar-button:end:increment {
+        display: block;
+        width: 10px;
+        height: 10px;
+        --ds-scrollbar-arrow-color: color-mix(in srgb, var(--ds-scrollbar-color) var(--ds-scrollbar-arrow-opacity), transparent);
+        background: conic-gradient(from var(--ds-scrollbar-arrow-angle) at var(--ds-scrollbar-arrow-tip),
+          transparent 0deg, var(--ds-scrollbar-arrow-color) 2deg 88deg, transparent 90deg) center / var(--ds-scrollbar-arrow-size) no-repeat;
+      }
+      &::-webkit-scrollbar-button:vertical {
+        --ds-scrollbar-arrow-size: 6px 4px;
+        --ds-scrollbar-arrow-opacity: calc(100% * var(--ds-scrollbar-vertical, 0));
+      }
+      &::-webkit-scrollbar-button:horizontal {
+        --ds-scrollbar-arrow-size: 4px 6px;
+        --ds-scrollbar-arrow-opacity: calc(100% * var(--ds-scrollbar-horizontal, 0));
+      }
+      &::-webkit-scrollbar-button:vertical:decrement {
+        --ds-scrollbar-arrow-angle: 135deg;
+        --ds-scrollbar-arrow-tip: 50% 1px;
+      }
+      &::-webkit-scrollbar-button:vertical:increment {
+        --ds-scrollbar-arrow-angle: 315deg;
+        --ds-scrollbar-arrow-tip: 50% calc(100% - 1px);
+      }
+      &::-webkit-scrollbar-button:horizontal:decrement {
+        --ds-scrollbar-arrow-angle: 45deg;
+        --ds-scrollbar-arrow-tip: 1px 50%;
+      }
+      &::-webkit-scrollbar-button:horizontal:increment {
+        --ds-scrollbar-arrow-angle: 225deg;
+        --ds-scrollbar-arrow-tip: calc(100% - 1px) 50%;
+      }
+
+      &:where([data-ds-scrollbar-hover="vertical"]) { --ds-scrollbar-vertical: 1; }
+      &:where([data-ds-scrollbar-hover="horizontal"]) { --ds-scrollbar-horizontal: 1; }
+
+      &:not(:where([data-ds-scrollbar-motion], [data-ds-scrollbar-motion] *))::-webkit-scrollbar-thumb:vertical:hover,
+      &::-webkit-scrollbar-thumb:vertical:active { --ds-scrollbar-vertical: 1; }
+      &:not(:where([data-ds-scrollbar-motion], [data-ds-scrollbar-motion] *))::-webkit-scrollbar-thumb:horizontal:hover,
+      &::-webkit-scrollbar-thumb:horizontal:active { --ds-scrollbar-horizontal: 1; }
+      &:not(:where([data-ds-scrollbar-motion], [data-ds-scrollbar-motion] *))::-webkit-scrollbar-button:hover {
+        --ds-scrollbar-arrow-opacity: 100%;
+      }
+    }
+  }
 }

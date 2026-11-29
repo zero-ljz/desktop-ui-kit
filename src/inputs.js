@@ -24,17 +24,13 @@ function bindNumberStepper(input) {
   function stopRepeat() {
     clearTimeout(repeatTimer);
   }
-  function actionButton(className, label) {
+  function spinButton(direction, label) {
     const button = document.createElement('button');
     button.type = 'button';
     button.tabIndex = -1;
-    button.className = className;
+    button.className = direction > 0 ? 'number-spin' : 'number-spin number-spin-down';
     button.setAttribute('aria-label', label);
     if (input.id) button.setAttribute('aria-controls', input.id);
-    return button;
-  }
-  function spinButton(direction, label) {
-    const button = actionButton(direction > 0 ? 'number-spin' : 'number-spin number-spin-down', label);
     let repeated = false;
     function repeat() {
       if (signal.aborted || button.matches(':disabled')) return;
@@ -61,16 +57,9 @@ function bindNumberStepper(input) {
     }, { signal });
     return button;
   }
-  const clear = actionButton('number-clear', '清除数值');
-  clear.addEventListener('pointerdown', event => event.preventDefault(), { signal });
-  clear.addEventListener('click', () => {
-    if (input.matches(':disabled') || input.readOnly) return;
-    input.focus({ preventScroll: true });
-    commitInput(input, '');
-  }, { signal });
   const up = spinButton(1, '增加数值');
   const down = spinButton(-1, '减少数值');
-  field.append(clear, up, down);
+  field.append(up, down);
   field.addEventListener('click', event => {
     if (event.target === field) input.focus({ preventScroll: true });
   }, { signal });
@@ -78,7 +67,6 @@ function bindNumberStepper(input) {
   function refresh() {
     // Browsers without field-sizing use the character count for the input width.
     field.style.setProperty('--ds-number-length', Math.max(1, (input.value || input.placeholder).length));
-    clear.disabled = !(input.value || input.validity.badInput);
     up.disabled = input.value === nextValue(1);
     down.disabled = input.value === nextValue(-1);
   }
@@ -100,7 +88,6 @@ function bindNumberStepper(input) {
       events.abort();
       observer.disconnect();
       field.style.removeProperty('--ds-number-length');
-      clear.remove();
       up.remove();
       down.remove();
     }

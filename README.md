@@ -30,7 +30,9 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 开关使用原生 `checked`、`disabled` 和 `change`。表单值保存由宿主应用处理。可在根元素上覆盖 `--ds-accent`、`--ds-font-sans`、`--ds-radius-md` 等变量。宿主可将窗口背景设为 `var(--ds-bg-primary)`，也可以提供系统窗口材质。
 
-`.ds-settings` 范围内的原生滚动条统一为细样式：透明轨道，滑块颜色取 `--ds-border-hover`，悬停时取 `--ds-text-tertiary`。Firefox 使用 `scrollbar-color` 和 `scrollbar-width`，Chromium 使用 `::-webkit-scrollbar` 系列伪元素。
+`.ds-settings` 范围内的横向和纵向滚动条使用 `#8b8b8b` 滑块和透明轨道。Chromium 和 WebView2 中，平时只显示 2 px 的滑块，悬停时加宽到 6 px。Firefox 使用同色的原生细滚动条。侧栏沿用独立的滚动条样式。
+
+从 `desktop-ui-kit/scrollbars` 导入并调用 `bindScrollbarMotion()`，即可在 Chromium 和 WebView2 中完整启用悬停效果。滑块平滑加宽时，两端的滚动箭头淡入并可点击。鼠标移开时，滑块收回，箭头淡出。离线示例通过 `dist/scrollbars.browser.js` 提供 `DesktopUIKit.bindScrollbarMotion()`。动画跟随系统的减少动态效果偏好。
 
 折叠组使用 `<details class="settings-expander">`。在它的 `<summary>` 中放入空的 `<span class="settings-expander-chevron" aria-hidden="true"></span>` 即可显示 16 × 16 的箭头，方向随原生 `open` 状态切换。
 
@@ -94,7 +96,7 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 </span>
 ```
 
-从 `desktop-ui-kit/inputs` 导入并调用 `bindNumberStepper(document.querySelector('#timeout'))` 后，宽度随内容调整。两个箭头前始终为清除键预留 32 px，输入框聚焦且有内容时显示清除键。点击清除键可继续在原处输入，按住箭头可连续步进。离线页面使用 `DesktopUIKit.bindNumberStepper(...)`。直接通过脚本设置 `input.value` 后可调用返回对象的 `refresh()` 更新宽度和按钮状态。`destroy()` 恢复原生数字框。
+从 `desktop-ui-kit/inputs` 导入并调用 `bindNumberStepper(document.querySelector('#timeout'))` 后，宽度随内容调整，按住箭头可连续步进。离线页面使用 `DesktopUIKit.bindNumberStepper(...)`。直接通过脚本设置 `input.value` 后可调用返回对象的 `refresh()` 更新宽度和按钮状态。`destroy()` 恢复原生数字框。
 
 在 `.segmented-control` 中用同名的原生单选框组成一组，每项用 `<label>` 包住输入框和文字。Tab 进入控件，方向键切换选项。宿主可监听 `change`，或通过表单读取选中的 `value`。
 

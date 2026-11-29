@@ -7,7 +7,6 @@
   display: flex;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
 }
 :where(.ds-settings) .pivot > [role="tablist"] > [role="tab"] {
   position: relative;
