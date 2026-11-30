@@ -78,6 +78,7 @@ body {
   border: 3px solid transparent;
   border-left-color: currentColor;
 }
+.icon-settings { font: 20px/1 "Segoe UI Symbol", sans-serif; }
 .sidebar-title { gap: 8px; }
 .gallery-mark {
   flex: none;
@@ -92,8 +93,11 @@ body {
   mask-composite: intersect;
 }
 #gallery { max-width: 52rem; margin: auto; padding: clamp(16px, 4vw, 48px); }
+body[data-gallery-width="wide"] #gallery { max-width: 68rem; }
 h1 { margin: 0 0 24px; font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.25; }
 #gallery h2 { scroll-margin-block-start: 24px; }
+#gallery-general-panel .setting-control { width: min(10rem, 100%); }
+#gallery-general-panel .custom-select { width: 100%; }
 .button-preview { container-type: inline-size; }
 .button-samples {
   background-color: var(--ds-bg-elevated);
@@ -102,7 +106,7 @@ h1 { margin: 0 0 24px; font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.25
   gap: calc(24px - var(--ds-density-spacing) * 2) 12px;
   padding: calc(clamp(24px, 4vw, 48px) - var(--ds-density-spacing) * 2) 16px;
 }
-.button-samples, #context-menu-preview.has-grid {
+body:not([data-preview-grid="false"]) .button-samples {
   background-image: radial-gradient(circle, var(--ds-border) 1px, transparent 1px);
   background-position: center;
   background-size: 12px 12px;
@@ -169,7 +173,7 @@ h1 { margin: 0 0 24px; font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.25
 #checkbox-group + .setting-row { border-block-start: 1px solid var(--ds-border); }
 .list-search { padding: calc(14px - var(--ds-density-spacing) * 2) 20px; }
 .list-search .search-box { width: 100%; }
-.manage-row a, #about .btn { text-decoration: none; }
+.manage-row a, #settings .btn { text-decoration: none; }
 .settings-expander-content code { overflow-wrap: anywhere; }
 #info-preview:has([hidden]) { display: none; }
 .flyout-samples {

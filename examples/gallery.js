@@ -5,56 +5,118 @@ DesktopUIKit.bindScrollbarMotion();
 const byId = id => document.getElementById(id);
 const sidebarElement = document.querySelector('.sidebar');
 const navLinks = sidebarElement.querySelectorAll('a.sidebar-item');
+const categories = [...sidebarElement.querySelectorAll('.sidebar-primary > a.sidebar-item')];
+const categoryOptions = categories.map(link => ({ label: link.querySelector('.sidebar-label').textContent, value: link.hash }));
 const pages = [...document.querySelectorAll('.ds-page')];
 const content = document.querySelector('.content');
-const themeOptions = [...byId('theme-options').querySelectorAll('input')];
-function applyTheme(option) {
-  option.checked = true;
-  document.body.dataset.theme = option.value;
+const themeExample = byId('theme-options');
+const themeOptions = [...themeExample.querySelectorAll('input')];
+const settingsOptions = {
+  theme: themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value })),
+  density: [{ label: '默认', value: 'default' }, { label: '紧凑', value: 'compact' }],
+  width: [{ label: '标准', value: 'standard' }, { label: '宽版', value: 'wide' }],
+  navigation: [{ label: '侧边导航', value: 'side' }, { label: '顶部导航', value: 'top' }],
+  startup: categoryOptions
+};
+const settingsToggles = { notification: byId('settings-notification'), grid: byId('settings-grid') };
+const settingsStorageKey = 'desktop-ui-kit.gallery.settings';
+function readSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(settingsStorageKey)) ?? {};
+  } catch {
+    return {};
+  }
 }
-byId('theme-options').addEventListener('change', event => applyTheme(event.target));
-applyTheme(themeOptions.find(option => option.checked));
+const savedSettings = readSettings();
+const settingsControls = Object.fromEntries(Object.entries(settingsOptions).map(([name, options]) => {
+  const id = 'settings-' + name;
+  const savedValue = options.find(option => option.value === savedSettings[name])?.value;
+  const select = DesktopUIKit.createSelect({
+    id, options, value: savedValue,
+    labelledBy: id + '-label',
+    onChange: value => changeSetting(name, value)
+  });
+  if (byId(id + '-hint')) select.trigger.setAttribute('aria-describedby', id + '-hint');
+  byId(id + '-picker').append(select);
+  return [name, select];
+}));
+for (const [name, toggle] of Object.entries(settingsToggles)) {
+  if (typeof savedSettings[name] === 'boolean') toggle.checked = savedSettings[name];
+  toggle.addEventListener('change', () => changeSetting(name, toggle.checked));
+}
 
+function applyTheme(value) {
+  document.body.dataset.theme = value;
+  themeOptions.find(option => option.value === value).checked = true;
+}
+applyTheme(settingsControls.theme.getValue());
+document.body.dataset.density = settingsControls.density.getValue();
+document.body.dataset.galleryWidth = settingsControls.width.getValue();
+document.body.dataset.previewGrid = String(settingsToggles.grid.checked);
+const settingsDot = sidebarElement.querySelector('[href="#settings"] .sidebar-notification-dot');
+settingsDot.hidden = !settingsToggles.notification.checked;
 const sidebar = DesktopUIKit.bindSidebar(sidebarElement, {
+  mode: settingsControls.navigation.getValue(),
   narrowQuery: '(max-width: 620px)',
   tooltips: DesktopUIKit
 });
-let navigationMode = 'side';
+const applySetting = {
+  theme: applyTheme,
+  density(value) {
+    document.body.dataset.density = value;
+    updateMenuStatus();
+  },
+  width(value) {
+    document.body.dataset.galleryWidth = value;
+  },
+  navigation(value) {
+    sidebar.setMode(value);
+  },
+  notification(value) {
+    settingsDot.hidden = !value;
+  },
+  grid(value) {
+    document.body.dataset.previewGrid = String(value);
+    updateMenuStatus();
+  }
+};
+function changeSetting(name, value) {
+  if (settingsControls[name]) settingsControls[name].setValue(value);
+  else settingsToggles[name].checked = value;
+  applySetting[name]?.(value);
+  const values = Object.fromEntries([
+    ...Object.entries(settingsControls).map(([key, control]) => [key, control.getValue()]),
+    ...Object.entries(settingsToggles).map(([key, toggle]) => [key, toggle.checked])
+  ]);
+  try {
+    localStorage.setItem(settingsStorageKey, JSON.stringify(values));
+  } catch {
+    // Settings still apply when the browser restricts local storage.
+  }
+}
+themeExample.addEventListener('change', ({ target }) => changeSetting('theme', target.value));
+
 function radioMenu(label, value, onChange, items) {
   return { type: 'radio-group', label, value, onChange, items };
 }
-const densityLabels = { default: '默认', compact: '紧凑' };
-const densityOptions = Object.entries(densityLabels).map(([value, label]) => ({ label: label + '密度', value }));
-function densityMenu() {
-  return radioMenu('视图密度', document.body.dataset.density, density => {
-    document.body.dataset.density = density;
-    updateMenuStatus();
-  }, densityOptions);
+function settingsMenuItems(label, name) {
+  return [radioMenu(label, settingsControls[name].getValue(), value => changeSetting(name, value), settingsOptions[name])];
+}
+function densityMenuItems() {
+  return settingsMenuItems('视图密度', 'density');
 }
 const menuBar = DesktopUIKit.createMenuBar({
   label: '图库菜单',
-  menus: [{
-    label: '视图',
-    items: () => [
-      radioMenu('图库主题', document.body.dataset.theme,
-        value => applyTheme(themeOptions.find(option => option.value === value)),
-        themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value }))),
-      { type: 'separator' },
-      densityMenu(),
-      { type: 'separator' },
-      radioMenu('导航布局', navigationMode, mode => {
-        sidebar.setMode(mode);
-        navigationMode = mode;
-      }, [{ label: '侧边导航', value: 'side' }, { label: '顶部导航', value: 'top' }])
-    ]
-  }]
+  menus: [
+    { label: '分类', items: () => [radioMenu('图库分类', categories.find(link => link.getAttribute('aria-current') === 'page')?.hash,
+      hash => categories.find(link => link.hash === hash).click(),
+      categoryOptions)] },
+    { label: '主题', items: () => settingsMenuItems('图库主题', 'theme') },
+    { label: '密度', items: densityMenuItems },
+    { label: '导航布局', items: () => settingsMenuItems('导航布局', 'navigation') }
+  ]
 });
 byId('gallery-menu').replaceWith(menuBar);
-
-const aboutDot = document.querySelector('.sidebar-item[href="#about"] .sidebar-notification-dot');
-byId('about-notification-toggle').addEventListener('change', event => {
-  aboutDot.hidden = !event.target.checked;
-});
 
 const demoButtons = document.querySelectorAll('.button-samples button:enabled');
 const buttonResult = byId('button-result');
@@ -186,6 +248,9 @@ byId('enable-options').addEventListener('change', updateCheckboxes);
 updateCheckboxes();
 
 DesktopUIKit.bindPivot(byId('settings-pivot'));
+const settingsPivot = DesktopUIKit.bindPivot(byId('gallery-settings-pivot'), {
+  onChange: panel => history.replaceState(history.state, '', panel === 'about' ? '#about' : '#settings')
+});
 
 const search = byId('list-search');
 DesktopUIKit.bindSearchInput(search);
@@ -214,31 +279,37 @@ byId('preview-prompt').addEventListener('click', async () => {
 });
 const alertIcon = document.createElement('span');
 alertIcon.textContent = 'ⓘ';
-const contextMenuPreview = byId('context-menu-preview');
 const menuStatus = byId('menu-result');
 function updateMenuStatus(action) {
-  const gridStatus = contextMenuPreview.classList.contains('has-grid') ? '已开启' : '已关闭';
-  menuStatus.textContent = `网格${gridStatus} · 视图密度为${densityLabels[document.body.dataset.density]}${action ? ' · ' + action : ''}`;
+  const densityLabel = settingsControls.density.getSelectedOption().label;
+  const gridStatus = settingsToggles.grid.checked ? '已开启' : '已关闭';
+  menuStatus.textContent = `网格${gridStatus} · 视图密度为${densityLabel}${action ? ' · ' + action : ''}`;
+  if (action && menuStatus.closest('[hidden]')) DesktopUIKit.showToast(action);
 }
 updateMenuStatus();
-const previewMenu = DesktopUIKit.bindContextMenu(contextMenuPreview, {
+const textInputTypes = ['text', 'search', 'password', 'number', 'url', 'email', 'tel'];
+const previewMenu = DesktopUIKit.bindContextMenu(content, {
   label: '预览操作',
-  trigger: byId('preview-context-menu'),
+  shouldOpen: ({ target }) => {
+    if (target.isContentEditable || target instanceof HTMLTextAreaElement) return false;
+    return !(target instanceof HTMLInputElement && textInputTypes.includes(target.type));
+  },
   items: () => [
-    { label: '打开提示框', icon: alertIcon, onSelect: () => byId('preview-alert').click() },
+    { label: '打开提示框', icon: alertIcon, shortcut: 'Ctrl+I', onSelect: () => byId('preview-alert').click() },
     { label: '打开确认框', icon: '✓', onSelect: () => byId('preview-confirm').click() },
     { type: 'separator' },
-    { label: '显示网格', type: 'checkbox', checked: contextMenuPreview.classList.contains('has-grid'), onSelect: checked => {
-      contextMenuPreview.classList.toggle('has-grid', checked);
-      updateMenuStatus();
-    } },
-    { label: '视图密度', items: () => [densityMenu()] },
+    { label: '显示网格', type: 'checkbox', checked: settingsToggles.grid.checked,
+      onSelect: checked => changeSetting('grid', checked) },
+    { label: '视图密度', items: densityMenuItems },
     { type: 'separator' },
-    { label: '导出预览', items: [
-      { label: '纯文本', onSelect: () => updateMenuStatus('已选择纯文本导出') },
-      { label: 'JSON', onSelect: () => updateMenuStatus('已选择 JSON 导出') },
-      { type: 'separator' },
-      { label: '导出为 PDF', disabled: true }
+    { label: '更多操作', items: [
+      { label: '导出预览', items: [
+        { label: '纯文本', onSelect: () => updateMenuStatus('已选择纯文本导出') },
+        { label: 'JSON', onSelect: () => updateMenuStatus('已选择 JSON 导出') },
+        { type: 'separator' },
+        { label: '导出为 PDF', disabled: true }
+      ] },
+      { label: '从模板新建', disabled: true, items: [{ label: '空白模板' }] }
     ] },
     { label: '重命名', shortcut: 'F2', disabled: true }
   ]
@@ -287,12 +358,17 @@ function showPanel(focusHeading = false) {
   sizePicker.close();
   colorPicker.close();
   formatsPicker.close();
+  for (const control of Object.values(settingsControls)) control.close();
   menuBar.close();
   previewMenu.close();
   for (const flyout of sampleFlyouts) flyout.close();
   const destination = byId(location.hash.slice(1));
-  const page = destination?.closest('.ds-page') ?? pages[0];
+  const page = destination?.closest('.ds-page') ?? byId(settingsControls.startup.getValue().slice(1));
   for (const panel of pages) panel.hidden = panel !== page;
+  if (page.id === 'settings') {
+    const tabPanel = destination.closest('[role="tabpanel"]');
+    settingsPivot.setValue(tabPanel?.id ?? 'gallery-general-panel');
+  }
   for (const link of navLinks) {
     if (link.hash === '#' + page.id) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

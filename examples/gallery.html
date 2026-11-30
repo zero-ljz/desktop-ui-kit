@@ -53,9 +53,9 @@
         </a>
       </div>
       <div class="sidebar-secondary">
-        <a class="sidebar-item" href="#about">
-          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg></span>
-          <span class="sidebar-label">关于</span>
+        <a class="sidebar-item" href="#settings">
+          <span class="sidebar-icon icon-settings" aria-hidden="true">⚙︎</span>
+          <span class="sidebar-label">设置</span>
           <span class="sidebar-notification-dot" aria-hidden="true" hidden></span>
         </a>
       </div>
@@ -453,13 +453,13 @@
           <h1 id="overlays-title" tabindex="-1">菜单与弹层</h1>
           <section class="section-wrapper" aria-labelledby="menu-title">
             <h2 class="section-title" id="menu-title" tabindex="-1">上下文菜单</h2>
-            <div class="section-card has-grid" id="context-menu-preview">
+            <div class="section-card">
               <div class="setting-row">
                 <div class="setting-info">
-                  <div class="setting-desc">在卡片内右键单击，或聚焦按钮后按 Shift+F10。</div>
+                  <span class="setting-label">内容区右键菜单</span>
+                  <div class="setting-desc">在图库内容区右键单击，或聚焦内容区后按 Shift+F10。</div>
                   <div class="setting-desc" id="menu-result" role="status"></div>
                 </div>
-                <button class="btn" type="button" id="preview-context-menu">打开菜单</button>
               </div>
             </div>
           </section>
@@ -636,25 +636,86 @@
           </section>
         </section>
 
-        <section class="ds-page" id="about" aria-labelledby="about-title" hidden>
-          <h1 id="about-title" tabindex="-1">关于</h1>
-          <div class="section-card">
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-label">Desktop UI Kit</span>
-                <div class="setting-desc">为小型桌面应用设计的 UI 组件库，提供窗口布局、表单控件和可按需引入的原生 JavaScript 交互组件。</div>
-              </div>
-              <a class="btn" href="https://github.com/zero-ljz/desktop-ui-kit">项目仓库</a>
+        <section class="ds-page" id="settings" aria-labelledby="settings-title" hidden>
+          <h1 id="settings-title" tabindex="-1">设置</h1>
+          <div class="pivot" id="gallery-settings-pivot">
+            <div role="tablist" aria-label="图库设置">
+              <button type="button" role="tab" id="gallery-general-tab" aria-controls="gallery-general-panel" aria-selected="true">通用</button>
+              <button type="button" role="tab" id="gallery-about-tab" aria-controls="about" tabindex="-1">关于</button>
             </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-label">导航通知红点</span>
-                <div class="setting-desc">在「关于」导航项右侧显示红点，收起侧栏后移到图标右上角。</div>
-              </div>
-              <label class="winui-checkbox-option">
-                <input class="winui-checkbox" type="checkbox" id="about-notification-toggle">
-                <span class="winui-checkbox-info"><span class="winui-checkbox-title">显示红点</span></span>
-              </label>
+            <div role="tabpanel" id="gallery-general-panel" aria-labelledby="gallery-general-tab">
+              <section class="section-wrapper" aria-labelledby="appearance-settings-title">
+                <h2 class="section-title" id="appearance-settings-title" tabindex="-1">外观</h2>
+                <div class="section-card">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <label class="setting-label" id="settings-theme-label" for="settings-theme">主题</label>
+                      <div class="setting-desc" id="settings-theme-hint">跟随系统时，配色会随系统设置自动切换。</div>
+                    </div>
+                    <div class="setting-control" id="settings-theme-picker"></div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <label class="setting-label" id="settings-density-label" for="settings-density">界面密度</label>
+                      <div class="setting-desc" id="settings-density-hint">紧凑模式会缩小控件尺寸和行间距。</div>
+                    </div>
+                    <div class="setting-control" id="settings-density-picker"></div>
+                  </div>
+                  <div class="setting-row">
+                    <label class="setting-info setting-label" id="settings-width-label" for="settings-width">内容宽度</label>
+                    <div class="setting-control" id="settings-width-picker"></div>
+                  </div>
+                </div>
+              </section>
+              <section class="section-wrapper" aria-labelledby="navigation-settings-title">
+                <h2 class="section-title" id="navigation-settings-title" tabindex="-1">导航</h2>
+                <div class="section-card">
+                  <div class="setting-row">
+                    <label class="setting-info setting-label" id="settings-navigation-label" for="settings-navigation">导航布局</label>
+                    <div class="setting-control" id="settings-navigation-picker"></div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <label class="setting-label" id="settings-startup-label" for="settings-startup">启动分类</label>
+                      <div class="setting-desc" id="settings-startup-hint">直接打开图库时显示，示例链接仍会跳到对应控件。</div>
+                    </div>
+                    <div class="setting-control" id="settings-startup-picker"></div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <label class="setting-label" for="settings-notification">导航通知红点</label>
+                      <div class="setting-desc" id="settings-notification-hint">在「设置」导航项上显示红点。</div>
+                    </div>
+                    <input class="toggle-switch" type="checkbox" role="switch" id="settings-notification" aria-describedby="settings-notification-hint">
+                  </div>
+                </div>
+              </section>
+              <section class="section-wrapper" aria-labelledby="preview-settings-title">
+                <h2 class="section-title" id="preview-settings-title" tabindex="-1">预览</h2>
+                <div class="section-card">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <label class="setting-label" for="settings-grid">按钮预览网格</label>
+                      <div class="setting-desc" id="settings-grid-hint">在按钮样式下方显示点阵背景，也可通过右键菜单切换。</div>
+                    </div>
+                    <input class="toggle-switch" type="checkbox" role="switch" id="settings-grid" aria-describedby="settings-grid-hint" checked>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div role="tabpanel" id="about" aria-labelledby="gallery-about-tab" hidden>
+              <section class="section-wrapper" aria-labelledby="about-title">
+                <h2 class="section-title" id="about-title" tabindex="-1">项目信息</h2>
+                <div class="section-card">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">Desktop UI Kit</span>
+                      <div class="setting-desc">为小型桌面应用设计的 UI 组件库，提供窗口布局、表单控件和可按需引入的原生 JavaScript 交互组件。</div>
+                    </div>
+                    <a class="btn" href="https://github.com/zero-ljz/desktop-ui-kit">项目仓库</a>
+                  </div>
+                </div>
+              </section>
             </div>
           </div>
         </section>
