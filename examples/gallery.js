@@ -49,7 +49,38 @@ function applyTheme(value) {
   document.body.dataset.theme = value;
   themeOptions.find(option => option.value === value).checked = true;
 }
+
+const accentTokens = ['accent', 'accent-hover', 'accent-text', 'accent-surface', 'accent-border'];
+function applyAccent(value) {
+  const style = document.body.style;
+  if (value === null) {
+    for (const token of accentTokens) style.removeProperty(`--ds-${token}`);
+    return;
+  }
+  const [red, green, blue] = [1, 3, 5].map(offset => {
+    const channel = parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  const whiteText = 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.05;
+  style.setProperty('--ds-accent', value);
+  style.setProperty('--ds-accent-text', whiteText ? '#fff' : '#000');
+  style.setProperty('--ds-accent-hover', `color-mix(in srgb, ${value} 85%, ${whiteText ? 'black' : 'white'})`);
+  style.setProperty('--ds-accent-surface', `color-mix(in srgb, ${value} 13%, transparent)`);
+  style.setProperty('--ds-accent-border', `color-mix(in srgb, ${value} 26%, transparent)`);
+}
+
 applyTheme(settingsControls.theme.getValue());
+const accentPicker = DesktopUIKit.createColorPicker({
+  id: 'settings-accent',
+  value: savedSettings.accent,
+  onPreview: applyAccent,
+  onChange: value => changeSetting('accent', value)
+});
+accentPicker.trigger.setAttribute('aria-describedby', 'settings-accent-hint');
+settingsControls.accent = accentPicker;
+byId('settings-accent-picker').append(accentPicker);
+applyAccent(accentPicker.getValue());
 document.body.dataset.density = settingsControls.density.getValue();
 document.body.dataset.galleryWidth = settingsControls.width.getValue();
 document.body.dataset.previewGrid = String(settingsToggles.grid.checked);
@@ -62,6 +93,7 @@ const sidebar = DesktopUIKit.bindSidebar(sidebarElement, {
 });
 const applySetting = {
   theme: applyTheme,
+  accent: applyAccent,
   density(value) {
     document.body.dataset.density = value;
     updateMenuStatus();

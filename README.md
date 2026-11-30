@@ -8,7 +8,7 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 示例是一个可离线打开的交互式控件图库。导航栏可直接进入「按钮与操作」「输入控件」「选择控件」「页面组织」「菜单与弹层」「状态与反馈」。顶部「分类」菜单也可跳转到各类示例，「主题」「密度」「导航布局」菜单可调整显示方式。分类与分组地址可直接打开，切换分类时会保留本次试用的控件状态。
 
-导航栏的「设置」包含「通用」和「关于」两个标签页。「通用」按外观、导航和预览分组，可调整主题、界面密度、内容宽度、导航布局、启动分类、导航红点和按钮预览网格。设置通过浏览器本地存储保留，主题、密度和导航布局与顶部菜单同步。「关于」提供项目介绍和仓库链接。
+导航栏的「设置」包含「通用」和「关于」两个标签页。「通用」按外观、导航和预览分组，可调整主题、主题色、界面密度、内容宽度、导航布局、启动分类、导航红点和按钮预览网格。设置通过浏览器本地存储保留，主题、密度和导航布局与顶部菜单同步。「关于」提供项目介绍和仓库链接。
 
 ## 在应用中使用
 
@@ -153,6 +153,40 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 | `createTagInput({ id, values, placeholder, onChange })` | 标签与输入光标在框内排成一行，可横向滚动查看已有标签。添加后自动滚动到输入位置。标签忽略首尾空白和大小写去重，通过 `getValues()` 或 `onChange(values)` 取得当前数组。用 `<label for="…">` 关联编辑框的 `id`。 |
 
 以上绑定方法均返回带 `destroy()` 的对象。文件选择和快捷键录入在值变更时触发输入框的 `input` 和 `change` 事件。在支持目录选择 API 的浏览器中可以选择空目录，使用 `webkitdirectory` 回退时通过所选文件的相对路径取得目录名。
+
+## 主题色面板
+
+在图库的「设置 → 通用 → 外观」中，点击「主题色」可以展开预设色板、输入六位 HEX 色值，或通过「更多颜色」打开原生色盘。选色时会预览图库的强调色。点击「应用」或在 HEX 框内按 Enter 保存。取消、按 Esc 或点击面板外部会恢复已保存的颜色。「使用默认色」可恢复随浅色和深色主题切换的默认强调色。
+
+```html
+<label for="accent-trigger">主题色</label>
+<div id="accent-picker"></div>
+```
+
+```js
+import { createColorPicker } from 'desktop-ui-kit/color-picker';
+
+const root = document.querySelector('.ds-settings');
+function applyAccent(value) {
+  if (value === null) root.style.removeProperty('--ds-accent');
+  else root.style.setProperty('--ds-accent', value);
+}
+const picker = createColorPicker({
+  id: 'accent-trigger',
+  value: localStorage.getItem('accent'),
+  onPreview: applyAccent,
+  onChange(value) {
+    if (value === null) localStorage.removeItem('accent');
+    else localStorage.setItem('accent', value);
+  }
+});
+document.querySelector('#accent-picker').append(picker);
+applyAccent(picker.getValue());
+```
+
+`value` 接受 `#RRGGBB` 或表示默认色的 `null`。可用 `presets` 传入自己的 `{ label, value }` 数组。`onPreview(value)` 接收有效的预览色值，取消时会收到已应用的值。用户应用不同颜色时触发 `onChange(value)`。`getValue()` 读取已应用的值，`setValue(value)` 可回显已保存的设置且不触发回调。自定义色值统一返回为小写。切页时可调用 `close()` 取消预览并收起面板，卸载时可调用 `destroy()`。
+
+离线 HTML 依次加载 `dist/flyout.browser.js` 和 `dist/color-picker.browser.js` 后，可调用 `DesktopUIKit.createColorPicker(...)`。
 
 ## 自绘下拉框
 

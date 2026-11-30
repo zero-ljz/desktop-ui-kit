@@ -23,6 +23,8 @@
     "./tooltip.browser.js": "./dist/tooltip.browser.js",
     "./flyout": "./dist/flyout.mjs",
     "./flyout.browser.js": "./dist/flyout.browser.js",
+    "./color-picker": "./dist/color-picker.mjs",
+    "./color-picker.browser.js": "./dist/color-picker.browser.js",
     "./menu": "./dist/menu.mjs",
     "./menu.browser.js": "./dist/menu.browser.js",
     "./info-bar": "./dist/info-bar.mjs",

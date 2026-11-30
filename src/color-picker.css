@@ -1,0 +1,141 @@
+:where(.ds-settings) .ds-color-picker {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+:where(.ds-settings) .ds-color-picker-trigger {
+  gap: .55rem;
+  max-inline-size: 100%;
+  padding-inline: calc(.7rem - var(--ds-density-spacing));
+}
+
+:where(.ds-settings) .ds-color-picker-value {
+  min-inline-size: 4.1rem;
+  text-align: start;
+}
+
+:where(.ds-settings) .ds-color-picker-swatch {
+  display: block;
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border: 1px solid var(--ds-border-hover);
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-color-picker-swatch, var(--ds-accent));
+}
+
+:where(.ds-settings) .ds-color-picker-chevron {
+  flex: none;
+  inline-size: .38rem;
+  block-size: .38rem;
+  margin-inline: .15rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+
+:where(.ds-settings) .ds-color-picker-panel {
+  --ds-flyout-width: 20rem;
+  display: grid;
+  gap: calc(.75rem - var(--ds-density-spacing));
+}
+
+:where(.ds-settings) .ds-color-picker-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.5rem), 1fr));
+  gap: calc(.375rem - var(--ds-density-spacing));
+}
+
+:where(.ds-settings) .ds-color-picker-choice {
+  position: relative;
+  padding: .25rem;
+  border-color: var(--ds-border);
+}
+
+:where(.ds-settings) .ds-color-picker-choice > .ds-color-picker-swatch {
+  inline-size: 100%;
+  block-size: calc(var(--ds-control-min-height) - .625rem);
+}
+
+:where(.ds-settings) .ds-color-picker-choice[aria-pressed="true"] {
+  border-color: var(--ds-text-secondary);
+}
+
+:where(.ds-settings) .ds-color-picker-choice[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  inset-block-start: .45rem;
+  inset-inline-end: .45rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--ds-text-primary);
+  color: var(--ds-bg-primary);
+  font: 600 .72rem/1 var(--ds-font-sans);
+}
+
+:where(.ds-settings) .ds-color-picker-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: calc(.625rem - var(--ds-density-spacing));
+}
+
+:where(.ds-settings) .ds-color-picker-field {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 0;
+  color: var(--ds-text-secondary);
+  font-size: .82rem;
+}
+
+:where(.ds-settings) .ds-color-picker-field input.input-text {
+  width: 100%;
+  font: .875rem var(--ds-font-mono);
+}
+
+:where(.ds-settings) .ds-color-picker-field .color-swatch {
+  width: 100%;
+}
+
+:where(.ds-settings) .ds-color-picker-actions {
+  margin-top: 0;
+}
+
+:where(.ds-settings) .ds-color-picker-default {
+  margin-inline-end: auto;
+  padding-inline: calc(.5rem - var(--ds-density-spacing));
+}
+
+:where(.ds-settings) .ds-color-picker-default[aria-pressed="true"] {
+  border-color: var(--ds-text-secondary);
+}
+
+:where(.ds-settings) .ds-color-picker :is(.btn, .color-swatch):focus-visible {
+  outline-color: var(--ds-text-primary);
+}
+
+:where(.ds-settings) .ds-color-picker-field input.input-text:focus-visible {
+  outline: 2px solid var(--ds-text-primary);
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  :where(.ds-settings) .ds-color-picker-swatch {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+  :where(.ds-settings) :is(.ds-color-picker-choice, .ds-color-picker-default)[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+  :where(.ds-settings) .ds-color-picker-choice[aria-pressed="true"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  :where(.ds-settings) .ds-color-picker :is(.btn, .input-text, .color-swatch):focus-visible {
+    outline-color: Highlight;
+  }
+}

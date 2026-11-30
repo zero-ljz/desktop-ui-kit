@@ -24,6 +24,7 @@ const css = [
   await read('./src/badge.css'),
   await read('./src/tooltip.css'),
   await read('./src/flyout.css'),
+  await read('./src/color-picker.css'),
   await read('./src/menu.css'),
   await read('./src/info-bar.css'),
   await read('./src/toast.css'),
@@ -48,14 +49,17 @@ for (const [name, exports] of [
   ['dialog', 'showModal, showAlert, showConfirm, showPrompt'],
   ['tooltip', 'setTooltip, clearTooltip'],
   ['flyout', 'bindFlyout'],
+  ['color-picker', 'createColorPicker'],
   ['menu', 'createMenuBar, bindContextMenu'],
   ['info-bar', 'createInfoBar'],
   ['toast', 'showToast']
 ]) {
   const component = await read(`./src/${name}.js`);
   const source = usesDensity.has(name) ? densityHelpers + '\n' + component : component;
-  await writeFile(new URL(`./dist/${name}.mjs`, import.meta.url), `${source}\nexport { ${exports} };\n`);
+  const moduleImports = name === 'color-picker' ? "import { bindFlyout } from './flyout.mjs';\n\n" : '';
+  const browserImports = name === 'color-picker' ? 'const { bindFlyout } = window.DesktopUIKit;\n\n' : '';
+  await writeFile(new URL(`./dist/${name}.mjs`, import.meta.url), `${moduleImports}${source}\nexport { ${exports} };\n`);
   await writeFile(new URL(`./dist/${name}.browser.js`, import.meta.url),
-    `(() => {\n'use strict';\n${source}\nwindow.DesktopUIKit = window.DesktopSettings = Object.assign(window.DesktopUIKit || window.DesktopSettings || {}, { ${exports} });\n})();\n`);
+    `(() => {\n'use strict';\n${browserImports}${source}\nwindow.DesktopUIKit = window.DesktopSettings = Object.assign(window.DesktopUIKit || window.DesktopSettings || {}, { ${exports} });\n})();\n`);
   console.log(`Built dist/${name}.mjs and dist/${name}.browser.js`);
 }

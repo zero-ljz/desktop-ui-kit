@@ -13,6 +13,7 @@
   <script src="../dist/dialog.browser.js" defer></script>
   <script src="../dist/tooltip.browser.js" defer></script>
   <script src="../dist/flyout.browser.js" defer></script>
+  <script src="../dist/color-picker.browser.js" defer></script>
   <script src="../dist/sidebar.browser.js" defer></script>
   <script src="../dist/menu.browser.js" defer></script>
   <script src="../dist/info-bar.browser.js" defer></script>
@@ -644,7 +645,7 @@
               <button type="button" role="tab" id="gallery-about-tab" aria-controls="about" tabindex="-1">关于</button>
             </div>
             <div role="tabpanel" id="gallery-general-panel" aria-labelledby="gallery-general-tab">
-              <section class="section-wrapper" aria-labelledby="appearance-settings-title">
+              <section class="section-wrapper" id="appearance-settings" aria-labelledby="appearance-settings-title">
                 <h2 class="section-title" id="appearance-settings-title" tabindex="-1">外观</h2>
                 <div class="section-card">
                   <div class="setting-row">
@@ -653,6 +654,13 @@
                       <div class="setting-desc" id="settings-theme-hint">跟随系统时，配色会随系统设置自动切换。</div>
                     </div>
                     <div class="setting-control" id="settings-theme-picker"></div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <label class="setting-label" for="settings-accent">主题色</label>
+                      <div class="setting-desc" id="settings-accent-hint">预览强调色，点击「应用」后保存。</div>
+                    </div>
+                    <div class="setting-control" id="settings-accent-picker"></div>
                   </div>
                   <div class="setting-row">
                     <div class="setting-info">
