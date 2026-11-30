@@ -33,43 +33,24 @@
         <div class="sidebar-title"><span class="sidebar-icon gallery-mark" aria-hidden="true"></span>控件图库</div>
       </div>
       <div class="sidebar-primary">
-        <div class="sidebar-group-label">控件分类</div>
         <a class="sidebar-item" href="#buttons" aria-current="page">
           <span class="sidebar-icon icon-button" aria-hidden="true"></span><span class="sidebar-label">按钮与操作</span>
         </a>
-        <div class="sidebar-branch">
-          <button type="button" class="sidebar-item sidebar-branch-toggle" aria-expanded="false" aria-controls="nav-inputs">
-            <span class="sidebar-icon icon-text" aria-hidden="true">T</span><span class="sidebar-label">基础输入</span>
-          </button>
-          <div class="sidebar-subnav" id="nav-inputs" hidden>
-            <a class="sidebar-item" href="#inputs"><span class="sidebar-label">文本与数值</span></a>
-            <a class="sidebar-item" href="#selection"><span class="sidebar-label">选择控件</span></a>
-            <a class="sidebar-item" href="#number-title"><span class="sidebar-label">数值输入</span></a>
-            <a class="sidebar-item" href="#schedule-title"><span class="sidebar-label">日期与时间</span></a>
-          </div>
-        </div>
-        <div class="sidebar-branch">
-          <button type="button" class="sidebar-item sidebar-branch-toggle" aria-expanded="false" aria-controls="nav-pages">
-            <span class="sidebar-icon icon-list" aria-hidden="true"></span><span class="sidebar-label">页面组织</span>
-          </button>
-          <div class="sidebar-subnav" id="nav-pages" hidden>
-            <a class="sidebar-item" href="#pivot"><span class="sidebar-icon icon-pivot" aria-hidden="true"></span><span class="sidebar-label">标签页</span></a>
-            <a class="sidebar-item" href="#lists"><span class="sidebar-label">列表与折叠</span></a>
-          </div>
-        </div>
-        <div class="sidebar-branch">
-          <button type="button" class="sidebar-item sidebar-branch-toggle" aria-expanded="false" aria-controls="nav-feedback">
-            <span class="sidebar-icon icon-message" aria-hidden="true"></span><span class="sidebar-label">反馈与弹层</span>
-          </button>
-          <div class="sidebar-subnav" id="nav-feedback" hidden>
-            <a class="sidebar-item" href="#feedback"><span class="sidebar-label">菜单与反馈</span></a>
-            <a class="sidebar-item" href="#badge-title"><span class="sidebar-label">徽章</span></a>
-            <a class="sidebar-item" href="#flyout-title"><span class="sidebar-label">浮出面板</span></a>
-            <a class="sidebar-item" href="#dialog-title"><span class="sidebar-label">消息框</span></a>
-            <a class="sidebar-item" href="#info-title"><span class="sidebar-label">内联提示条</span></a>
-            <a class="sidebar-item" href="#toast-title"><span class="sidebar-label">轻提示</span></a>
-          </div>
-        </div>
+        <a class="sidebar-item" href="#inputs">
+          <span class="sidebar-icon icon-text" aria-hidden="true">T</span><span class="sidebar-label">输入控件</span>
+        </a>
+        <a class="sidebar-item" href="#selection">
+          <span class="sidebar-icon icon-check" aria-hidden="true"></span><span class="sidebar-label">选择控件</span>
+        </a>
+        <a class="sidebar-item" href="#layout">
+          <span class="sidebar-icon icon-pivot" aria-hidden="true"></span><span class="sidebar-label">页面组织</span>
+        </a>
+        <a class="sidebar-item" href="#overlays">
+          <span class="sidebar-icon icon-menu" aria-hidden="true"></span><span class="sidebar-label">菜单与弹层</span>
+        </a>
+        <a class="sidebar-item" href="#feedback">
+          <span class="sidebar-icon icon-message" aria-hidden="true"></span><span class="sidebar-label">状态与反馈</span>
+        </a>
       </div>
       <div class="sidebar-secondary">
         <a class="sidebar-item" href="#about">
@@ -84,9 +65,9 @@
       <div id="gallery">
         <section class="ds-page" id="buttons" aria-labelledby="buttons-title">
           <h1 id="buttons-title" tabindex="-1">按钮与操作</h1>
-          <figure class="preview section-card">
-            <figcaption>按钮预览</figcaption>
-            <div class="button-samples">
+          <section class="section-wrapper button-preview" aria-labelledby="button-variants-title">
+            <h2 class="section-title" id="button-variants-title" tabindex="-1">按钮样式</h2>
+            <div class="button-samples section-card">
               <div><button type="button" class="btn">普通按钮</button><code>.btn</code></div>
               <div><button type="button" class="btn btn-primary">主要按钮</button><code>.btn-primary</code></div>
               <div><button type="button" class="btn btn-danger">危险按钮</button><code>.btn-danger</code></div>
@@ -99,9 +80,9 @@
               </div>
               <div><button type="button" class="btn" disabled>禁用按钮</button><code>[disabled]</code></div>
             </div>
-          </figure>
+          </section>
           <section class="section-wrapper" aria-labelledby="button-state-title">
-            <h2 class="section-title" id="button-state-title">交互状态</h2>
+            <h2 class="section-title" id="button-state-title" tabindex="-1">交互状态</h2>
             <div class="section-card">
               <div class="setting-row">
                 <div class="setting-info">
@@ -117,11 +98,15 @@
                 </div>
                 <button class="btn" type="button" id="clear-clicks" disabled>清空记录</button>
               </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <div class="setting-label">异步保存</div>
-                  <div class="setting-desc" id="save-sample-status" role="status">模拟保存约需一秒。</div>
-                </div>
+            </div>
+          </section>
+          <section class="section-wrapper" aria-labelledby="action-bar-title">
+            <h2 class="section-title" id="action-bar-title" tabindex="-1">操作栏</h2>
+            <div class="action-bar">
+              <div class="action-bar-status">
+                <span class="action-bar-message" id="save-sample-status" role="status">模拟保存约需一秒。</span>
+              </div>
+              <div class="action-bar-actions">
                 <button class="btn btn-primary" type="button" id="save-sample">保存</button>
               </div>
             </div>
@@ -129,9 +114,9 @@
         </section>
 
         <section class="ds-page" id="inputs" aria-labelledby="inputs-title" hidden>
-          <h1 id="inputs-title" tabindex="-1">文本与数值</h1>
+          <h1 id="inputs-title" tabindex="-1">输入控件</h1>
           <section class="section-wrapper" aria-labelledby="text-title">
-            <h2 class="section-title" id="text-title">文本输入</h2>
+            <h2 class="section-title" id="text-title" tabindex="-1">文本输入</h2>
             <div class="section-card">
               <div class="setting-row">
                 <div class="setting-info">
@@ -141,17 +126,6 @@
                 <div class="setting-control">
                   <input class="input-text" id="sample-text" value="示例文本" required aria-describedby="text-hint">
                   <span class="field-error" id="text-error" hidden>请输入文字。</span>
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="input-state-preview" role="group" aria-labelledby="input-state-label" aria-describedby="input-state-hint">
-                  <div class="setting-label" id="input-state-label">配置名称的输入状态</div>
-                  <div class="setting-desc" id="input-state-hint">只读项仍可聚焦和复制。按 Tab 会跳过禁用项。</div>
-                  <div class="input-state-samples">
-                    <label><span class="setting-desc">可编辑</span><input class="input-text" type="text" value="个人配置"></label>
-                    <label><span class="setting-desc">只读</span><input class="input-text" type="text" value="个人配置" readonly></label>
-                    <label><span class="setting-desc">禁用</span><input class="input-text" type="text" value="个人配置" disabled></label>
-                  </div>
                 </div>
               </div>
               <div class="setting-row">
@@ -167,42 +141,28 @@
                 </div>
               </div>
               <div class="setting-row">
-                <label class="setting-info setting-label" for="proxy-password">代理密码</label>
+                <label class="setting-info setting-label" for="proxy-password">密码框</label>
                 <div class="setting-control">
                   <input class="input-text" id="proxy-password" type="password" autocomplete="off" placeholder="输入示例密码">
                   <button class="btn" type="button" id="toggle-password" aria-controls="proxy-password">显示密码</button>
                 </div>
               </div>
               <div class="setting-row">
-                <div class="setting-info">
-                  <label class="setting-label" for="shortcut">显示主窗口快捷键</label>
-                  <div class="setting-desc" id="shortcut-hint">点击录入后按下组合键，Esc 取消。</div>
+                <div class="input-state-preview" role="group" aria-labelledby="input-state-label" aria-describedby="input-state-hint">
+                  <div class="setting-label" id="input-state-label">文本框状态</div>
+                  <div class="setting-desc" id="input-state-hint">只读项仍可聚焦和复制。按 Tab 会跳过禁用项。</div>
+                  <div class="input-state-samples">
+                    <label><span class="setting-desc">可编辑</span><input class="input-text" type="text" value="个人配置"></label>
+                    <label><span class="setting-desc">只读</span><input class="input-text" type="text" value="个人配置" readonly></label>
+                    <label><span class="setting-desc">禁用</span><input class="input-text" type="text" value="个人配置" disabled></label>
+                  </div>
                 </div>
-                <div class="setting-control">
-                  <input class="input-text" size="14" id="shortcut" value="Ctrl+Shift+K" placeholder="尚未设置" readonly aria-describedby="shortcut-hint">
-                  <button class="btn" type="button" id="record-shortcut">录入</button>
-                  <button class="btn" type="button" id="clear-shortcut">清除</button>
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <label class="setting-label" for="extension">忽略的扩展名</label>
-                  <div class="setting-desc">按回车添加标签，点击已有标签可移除。</div>
-                </div>
-                <div class="setting-control" id="extension-tags"></div>
               </div>
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="number-title">
             <h2 class="section-title" id="number-title" tabindex="-1">数值输入</h2>
             <div class="section-card">
-              <div class="setting-row">
-                <label class="setting-info setting-label" for="level">滑块</label>
-                <div class="slider-container">
-                  <input class="slider" type="range" id="level" min="0" max="100" value="50">
-                  <output class="slider-value" for="level" id="level-value">50%</output>
-                </div>
-              </div>
               <div class="setting-row">
                 <div class="setting-info">
                   <label class="setting-label" for="timeout">请求超时</label>
@@ -226,6 +186,13 @@
                     <input type="number" id="retry-count" name="retry-count" value="0" min="0" max="5" step="1" required aria-describedby="retry-count-hint">
                   </span>
                   <span class="field-error" id="retry-count-error" hidden>请输入 0 到 5 之间的整数。</span>
+                </div>
+              </div>
+              <div class="setting-row">
+                <label class="setting-info setting-label" for="level">滑块</label>
+                <div class="slider-container">
+                  <input class="slider" type="range" id="level" min="0" max="100" value="50">
+                  <output class="slider-value" for="level" id="level-value">50%</output>
                 </div>
               </div>
             </div>
@@ -255,44 +222,35 @@
               </div>
             </div>
           </section>
-        </section>
-
-        <section class="ds-page" id="selection" aria-labelledby="selection-title" hidden>
-          <h1 id="selection-title" tabindex="-1">选择控件</h1>
-          <section class="section-wrapper" aria-labelledby="picker-title">
-            <h2 class="section-title" id="picker-title">文件、目录与颜色</h2>
+          <section class="section-wrapper" aria-labelledby="extra-inputs-title">
+            <h2 class="section-title" id="extra-inputs-title" tabindex="-1">快捷键与标签</h2>
             <div class="section-card">
               <div class="setting-row">
-                <label class="setting-info setting-label" for="config-file">配置文件</label>
-                <div class="setting-control">
-                  <input class="input-text" id="config-file" placeholder="选择文件或输入路径">
-                  <button class="btn" type="button" id="browse-file" aria-label="浏览配置文件">浏览…</button>
+                <div class="setting-info">
+                  <label class="setting-label" for="shortcut">显示主窗口快捷键</label>
+                  <div class="setting-desc" id="shortcut-hint">点击录入后按下组合键，Esc 取消。</div>
                 </div>
-              </div>
-              <div class="setting-row">
-                <label class="setting-info setting-label" for="download-folder">下载目录</label>
                 <div class="setting-control">
-                  <input class="input-text" id="download-folder" placeholder="选择目录或输入路径">
-                  <button class="btn" type="button" id="browse-folder" aria-label="浏览下载目录">浏览…</button>
+                  <input class="input-text" size="14" id="shortcut" value="Ctrl+Shift+K" placeholder="尚未设置" readonly aria-describedby="shortcut-hint">
+                  <button class="btn" type="button" id="record-shortcut">录入</button>
+                  <button class="btn" type="button" id="clear-shortcut">清除</button>
                 </div>
               </div>
               <div class="setting-row">
                 <div class="setting-info">
-                  <label class="setting-label" for="color-hex">颜色选择器</label>
-                  <div class="setting-desc" id="hex-hint">点击色块选色，或输入六位十六进制色值。</div>
+                  <label class="setting-label" for="extension">忽略的扩展名</label>
+                  <div class="setting-desc">按回车添加标签，点击已有标签可移除。</div>
                 </div>
-                <div class="setting-control">
-                  <div class="setting-control">
-                    <input class="color-swatch" type="color" id="color-swatch" value="#2563eb" aria-label="选择颜色">
-                    <input class="input-text" id="color-hex" value="#2563eb" size="9" pattern="#[0-9a-fA-F]{6}" required spellcheck="false" aria-describedby="hex-hint">
-                  </div>
-                  <span class="field-error" id="hex-error" hidden>请输入 # 加六位十六进制数字。</span>
-                </div>
+                <div class="setting-control" id="extension-tags"></div>
               </div>
             </div>
           </section>
+        </section>
+
+        <section class="ds-page" id="selection" aria-labelledby="selection-title" hidden>
+          <h1 id="selection-title" tabindex="-1">选择控件</h1>
           <section class="section-wrapper" aria-labelledby="single-title">
-            <h2 class="section-title" id="single-title">单项选择</h2>
+            <h2 class="section-title" id="single-title" tabindex="-1">单项选择</h2>
             <div class="section-card">
               <div class="setting-row">
                 <span class="setting-info setting-label" id="alignment-label">单选按钮组</span>
@@ -324,15 +282,8 @@
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="multiple-title">
-            <h2 class="section-title" id="multiple-title">多项选择</h2>
+            <h2 class="section-title" id="multiple-title" tabindex="-1">多项选择</h2>
             <div class="section-card">
-              <div class="setting-row">
-                <div class="setting-info">
-                  <label class="setting-label" id="formats-label" for="formats-trigger">可搜索多选框</label>
-                  <div class="setting-desc">选择要导入的文件格式。</div>
-                </div>
-                <div class="setting-control" id="formats-picker"></div>
-              </div>
               <div class="setting-row">
                 <label class="setting-info setting-label" for="enable-options">启用复选框</label>
                 <input class="toggle-switch" id="enable-options" type="checkbox" role="switch" checked>
@@ -346,102 +297,91 @@
                 <label class="winui-checkbox-option child-option"><input class="winui-checkbox" type="checkbox">图像</label>
                 <label class="winui-checkbox-option child-option"><input class="winui-checkbox" type="checkbox" checked>音频</label>
               </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label class="setting-label" id="formats-label" for="formats-trigger">可搜索多选框</label>
+                  <div class="setting-desc">选择要导入的文件格式。</div>
+                </div>
+                <div class="setting-control" id="formats-picker"></div>
+              </div>
+            </div>
+          </section>
+          <section class="section-wrapper" aria-labelledby="picker-title">
+            <h2 class="section-title" id="picker-title" tabindex="-1">文件、目录与颜色</h2>
+            <div class="section-card">
+              <div class="setting-row">
+                <label class="setting-info setting-label" for="config-file">配置文件</label>
+                <div class="setting-control">
+                  <input class="input-text" id="config-file" placeholder="选择文件或输入路径">
+                  <button class="btn" type="button" id="browse-file" aria-label="浏览配置文件">浏览…</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <label class="setting-info setting-label" for="download-folder">下载目录</label>
+                <div class="setting-control">
+                  <input class="input-text" id="download-folder" placeholder="选择目录或输入路径">
+                  <button class="btn" type="button" id="browse-folder" aria-label="浏览下载目录">浏览…</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label class="setting-label" for="color-hex">颜色选择器</label>
+                  <div class="setting-desc" id="hex-hint">点击色块选色，或输入六位十六进制色值。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="setting-control">
+                    <input class="color-swatch" type="color" id="color-swatch" value="#2563eb" aria-label="选择颜色">
+                    <input class="input-text" id="color-hex" value="#2563eb" size="9" pattern="#[0-9a-fA-F]{6}" required spellcheck="false" aria-describedby="hex-hint">
+                  </div>
+                  <span class="field-error" id="hex-error" hidden>请输入 # 加六位十六进制数字。</span>
+                </div>
+              </div>
             </div>
           </section>
         </section>
 
-        <section class="ds-page" id="pivot" aria-labelledby="pivot-title" hidden>
-          <h1 id="pivot-title" tabindex="-1">标签页</h1>
-          <div class="pivot" id="settings-pivot">
-            <div role="tablist" aria-label="应用设置">
-              <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true">常规</button>
-              <button type="button" role="tab" id="notifications-tab" aria-controls="notifications-panel" tabindex="-1">通知</button>
-              <button type="button" role="tab" id="startup-tab" aria-controls="startup-panel" tabindex="-1">启动与退出</button>
-            </div>
-            <div role="tabpanel" id="general-panel" aria-labelledby="general-tab">
-              <div class="section-card">
-                <div class="setting-row">
-                  <label class="setting-info setting-label" for="profile-name">配置名称</label>
-                  <input class="input-text" id="profile-name" value="个人配置">
+        <section class="ds-page" id="layout" aria-labelledby="layout-title" hidden>
+          <h1 id="layout-title" tabindex="-1">页面组织</h1>
+          <section class="section-wrapper" id="pivot" aria-labelledby="pivot-title">
+            <h2 class="section-title" id="pivot-title" tabindex="-1">标签页</h2>
+            <div class="pivot" id="settings-pivot">
+              <div role="tablist" aria-label="应用设置">
+                <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true">常规</button>
+                <button type="button" role="tab" id="notifications-tab" aria-controls="notifications-panel" tabindex="-1">通知</button>
+                <button type="button" role="tab" id="startup-tab" aria-controls="startup-panel" tabindex="-1">启动与退出</button>
+              </div>
+              <div role="tabpanel" id="general-panel" aria-labelledby="general-tab">
+                <div class="section-card">
+                  <div class="setting-row">
+                    <label class="setting-info setting-label" for="profile-name">配置名称</label>
+                    <input class="input-text" id="profile-name" value="个人配置">
+                  </div>
                 </div>
               </div>
-            </div>
-            <div role="tabpanel" id="notifications-panel" aria-labelledby="notifications-tab" hidden>
-              <div class="section-card">
-                <label class="setting-row">
-                  <span class="setting-info setting-label">显示桌面通知</span>
-                  <input class="toggle-switch" type="checkbox" role="switch" checked>
-                </label>
-              </div>
-            </div>
-            <div role="tabpanel" id="startup-panel" aria-labelledby="startup-tab" hidden>
-              <div class="section-card">
-                <label class="setting-row">
-                  <span class="setting-info setting-label">启动时恢复上次打开的页面</span>
-                  <input class="toggle-switch" type="checkbox" role="switch" checked>
-                </label>
-                <label class="setting-row">
-                  <span class="setting-info setting-label">退出前询问</span>
-                  <input class="toggle-switch" type="checkbox" role="switch">
-                </label>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="ds-page" id="lists" aria-labelledby="lists-title" hidden>
-          <h1 id="lists-title" tabindex="-1">列表与折叠</h1>
-          <section class="section-wrapper" aria-labelledby="list-title">
-            <h2 class="section-title" id="list-title">可筛选列表</h2>
-            <div class="section-card">
-              <div class="list-search" role="search" aria-label="筛选控件">
-                <div class="search-box">
-                  <input type="search" class="input-text" id="list-search" aria-label="搜索控件名称或类名" placeholder="搜索控件名称或类名">
+              <div role="tabpanel" id="notifications-panel" aria-labelledby="notifications-tab" hidden>
+                <div class="section-card">
+                  <label class="setting-row">
+                    <span class="setting-info setting-label">显示桌面通知</span>
+                    <input class="toggle-switch" type="checkbox" role="switch" checked>
+                  </label>
                 </div>
               </div>
-              <ul class="manage-list" id="component-list" aria-labelledby="list-title">
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">主要按钮</div><code class="manage-subtitle">.btn-primary</code></div>
-                  <a class="btn" href="#buttons" aria-label="查看主要按钮示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">搜索框</div><code class="manage-subtitle">.search-box</code></div>
-                  <a class="btn" href="#inputs" aria-label="查看搜索框示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">滑块</div><code class="manage-subtitle">.slider</code></div>
-                  <a class="btn" href="#inputs" aria-label="查看滑块示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">数值步进框</div><code class="manage-subtitle">.number-stepper</code></div>
-                  <a class="btn" href="#inputs" aria-label="查看数值步进框示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">分段选择器</div><code class="manage-subtitle">.segmented-control</code></div>
-                  <a class="btn" href="#selection" aria-label="查看分段选择器示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">可搜索多选框</div><code class="manage-subtitle">.multi-select</code></div>
-                  <a class="btn" href="#selection" aria-label="查看可搜索多选框示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">Pivot 标签页</div><code class="manage-subtitle">.pivot</code></div>
-                  <a class="btn" href="#pivot" aria-label="查看标签页示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">进度条与进度环</div><code class="manage-subtitle">.progress-bar / .progress-ring</code></div>
-                  <a class="btn" href="#feedback" aria-label="查看进度条与进度环示例">查看示例</a>
-                </li>
-                <li class="manage-row">
-                  <div class="manage-main"><div class="manage-title">复选框</div><code class="manage-subtitle">.winui-checkbox</code></div>
-                  <a class="btn" href="#selection" aria-label="查看复选框示例">查看示例</a>
-                </li>
-              </ul>
-              <div class="manage-empty" id="list-empty" role="status" hidden>没有匹配的控件。</div>
+              <div role="tabpanel" id="startup-panel" aria-labelledby="startup-tab" hidden>
+                <div class="section-card">
+                  <label class="setting-row">
+                    <span class="setting-info setting-label">启动时恢复上次打开的页面</span>
+                    <input class="toggle-switch" type="checkbox" role="switch" checked>
+                  </label>
+                  <label class="setting-row">
+                    <span class="setting-info setting-label">退出前询问</span>
+                    <input class="toggle-switch" type="checkbox" role="switch">
+                  </label>
+                </div>
+              </div>
             </div>
           </section>
           <section class="section-wrapper" aria-labelledby="expander-title">
-            <h2 class="section-title" id="expander-title">折叠组</h2>
+            <h2 class="section-title" id="expander-title" tabindex="-1">折叠组</h2>
             <div class="section-card">
               <details class="settings-expander" open>
                 <summary class="settings-expander-header">
@@ -458,100 +398,68 @@
               </details>
             </div>
           </section>
+          <section class="section-wrapper" id="lists" aria-labelledby="list-title">
+            <h2 class="section-title" id="list-title" tabindex="-1">可筛选列表</h2>
+            <div class="section-card">
+              <div class="list-search" role="search" aria-label="筛选控件">
+                <div class="search-box">
+                  <input type="search" class="input-text" id="list-search" aria-label="搜索控件名称或类名" placeholder="搜索控件名称或类名">
+                </div>
+              </div>
+              <ul class="manage-list" id="component-list" aria-labelledby="list-title">
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">主要按钮</div><code class="manage-subtitle">.btn-primary</code></div>
+                  <a class="btn" href="#buttons" aria-label="查看主要按钮示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">搜索框</div><code class="manage-subtitle">.search-box</code></div>
+                  <a class="btn" href="#text-title" aria-label="查看搜索框示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">滑块</div><code class="manage-subtitle">.slider</code></div>
+                  <a class="btn" href="#number-title" aria-label="查看滑块示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">数值步进框</div><code class="manage-subtitle">.number-stepper</code></div>
+                  <a class="btn" href="#number-title" aria-label="查看数值步进框示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">分段选择器</div><code class="manage-subtitle">.segmented-control</code></div>
+                  <a class="btn" href="#single-title" aria-label="查看分段选择器示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">复选框</div><code class="manage-subtitle">.winui-checkbox</code></div>
+                  <a class="btn" href="#multiple-title" aria-label="查看复选框示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">可搜索多选框</div><code class="manage-subtitle">.multi-select</code></div>
+                  <a class="btn" href="#multiple-title" aria-label="查看可搜索多选框示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">Pivot 标签页</div><code class="manage-subtitle">.pivot</code></div>
+                  <a class="btn" href="#pivot" aria-label="查看标签页示例">查看示例</a>
+                </li>
+                <li class="manage-row">
+                  <div class="manage-main"><div class="manage-title">进度条与进度环</div><code class="manage-subtitle">.progress-bar / .progress-ring</code></div>
+                  <a class="btn" href="#progress-title" aria-label="查看进度条与进度环示例">查看示例</a>
+                </li>
+              </ul>
+              <div class="manage-empty" id="list-empty" role="status" hidden>没有匹配的控件。</div>
+            </div>
+          </section>
         </section>
 
-        <section class="ds-page" id="feedback" aria-labelledby="feedback-title" hidden>
-          <h1 id="feedback-title" tabindex="-1">菜单与反馈</h1>
-          <section class="section-wrapper" aria-labelledby="progress-title">
-            <h2 class="section-title" id="progress-title">进度条与进度环</h2>
-            <div class="progress-samples">
-              <section class="section-card" aria-labelledby="progress-bar-title">
-                <h3 id="progress-bar-title" class="progress-sample-title">进度条</h3>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-bar-known">确定</label>
-                  <div class="progress-bar-display">
-                    <span class="progress-percentage" aria-hidden="true">64%</span>
-                    <progress class="progress-bar" id="progress-bar-known" max="100" value="64"></progress>
-                  </div>
-                </div>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-bar-unknown">不确定</label>
-                  <progress class="progress-bar" id="progress-bar-unknown"></progress>
-                </div>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-bar-disabled">禁用</label>
-                  <progress class="progress-bar" id="progress-bar-disabled" aria-disabled="true"></progress>
-                </div>
-              </section>
-              <section class="section-card" id="progress-ring-samples" aria-labelledby="progress-ring-title">
-                <h3 id="progress-ring-title" class="progress-sample-title">进度环</h3>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-ring-size">尺寸</label>
-                  <div class="slider-container">
-                    <input class="slider" type="range" id="progress-ring-size" min="16" max="80" value="56">
-                    <output class="slider-value" for="progress-ring-size" id="progress-ring-size-value">56 px</output>
-                  </div>
-                </div>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-ring-known">确定</label>
-                  <div class="progress-ring-display">
-                    <progress class="progress-ring" id="progress-ring-known" max="100" value="64" style="--ds-progress-ring-percent: 64%"></progress>
-                    <span class="progress-percentage" aria-hidden="true">64%</span>
-                  </div>
-                </div>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-ring-unknown">不确定</label>
-                  <div class="progress-ring-display">
-                    <progress class="progress-ring" id="progress-ring-unknown"></progress>
-                  </div>
-                </div>
-                <div class="setting-row progress-sample-row">
-                  <label class="setting-label" for="progress-ring-disabled">禁用</label>
-                  <div class="progress-ring-display">
-                    <progress class="progress-ring" id="progress-ring-disabled" aria-disabled="true"></progress>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </section>
-          <section class="section-wrapper" aria-labelledby="badge-title">
-            <h2 class="section-title" id="badge-title" tabindex="-1">徽章</h2>
-            <div class="section-card">
-              <div class="setting-row">
-                <div class="setting-info"><span class="setting-label">状态徽章</span></div>
-                <div class="setting-control">
-                  <span class="ds-badge">草稿</span>
-                  <span class="ds-badge" data-tone="accent">新功能</span>
-                  <span class="ds-badge" data-tone="success">已同步</span>
-                  <span class="ds-badge" data-tone="warning">待确认</span>
-                  <span class="ds-badge" data-tone="error">失败</span>
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><span class="setting-label">计数徽章</span></div>
-                <div class="setting-control badge-samples">
-                  <span class="badge-sample">收件箱 <span class="ds-badge" data-tone="accent">3</span></span>
-                  <span class="badge-sample">待办 <span class="ds-badge">99+</span></span>
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><span class="setting-label">圆点徽章</span></div>
-                <div class="setting-control badge-samples">
-                  <span class="badge-sample"><span class="ds-badge ds-badge-dot" data-tone="success" aria-hidden="true"></span>服务在线</span>
-                  <span class="badge-sample"><span class="ds-badge ds-badge-dot" data-tone="warning" aria-hidden="true"></span>同步暂停</span>
-                </div>
-              </div>
-            </div>
-          </section>
+        <section class="ds-page" id="overlays" aria-labelledby="overlays-title" hidden>
+          <h1 id="overlays-title" tabindex="-1">菜单与弹层</h1>
           <section class="section-wrapper" aria-labelledby="menu-title">
-            <h2 class="section-title" id="menu-title">上下文菜单</h2>
-            <div class="section-card">
+            <h2 class="section-title" id="menu-title" tabindex="-1">上下文菜单</h2>
+            <div class="section-card has-grid" id="context-menu-preview">
               <div class="setting-row">
                 <div class="setting-info">
-                  <span class="setting-label">内容区右键菜单</span>
-                  <div class="setting-desc">在图库内容区右键单击，或聚焦内容区后按 Shift+F10。</div>
+                  <div class="setting-desc">在卡片内右键单击，或聚焦按钮后按 Shift+F10。</div>
                   <div class="setting-desc" id="menu-result" role="status"></div>
                 </div>
+                <button class="btn" type="button" id="preview-context-menu">打开菜单</button>
               </div>
             </div>
           </section>
@@ -610,6 +518,91 @@
               </div>
             </div>
           </section>
+        </section>
+
+        <section class="ds-page" id="feedback" aria-labelledby="feedback-title" hidden>
+          <h1 id="feedback-title" tabindex="-1">状态与反馈</h1>
+          <section class="section-wrapper" aria-labelledby="badge-title">
+            <h2 class="section-title" id="badge-title" tabindex="-1">徽章</h2>
+            <div class="section-card">
+              <div class="setting-row">
+                <div class="setting-info"><span class="setting-label">状态徽章</span></div>
+                <div class="setting-control">
+                  <span class="ds-badge">草稿</span>
+                  <span class="ds-badge" data-tone="accent">新功能</span>
+                  <span class="ds-badge" data-tone="success">已同步</span>
+                  <span class="ds-badge" data-tone="warning">待确认</span>
+                  <span class="ds-badge" data-tone="error">失败</span>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info"><span class="setting-label">计数徽章</span></div>
+                <div class="setting-control badge-samples">
+                  <span class="badge-sample">收件箱 <span class="ds-badge" data-tone="accent">3</span></span>
+                  <span class="badge-sample">待办 <span class="ds-badge">99+</span></span>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info"><span class="setting-label">圆点徽章</span></div>
+                <div class="setting-control badge-samples">
+                  <span class="badge-sample"><span class="ds-badge ds-badge-dot" data-tone="success" aria-hidden="true"></span>服务在线</span>
+                  <span class="badge-sample"><span class="ds-badge ds-badge-dot" data-tone="warning" aria-hidden="true"></span>同步暂停</span>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="section-wrapper" aria-labelledby="progress-title">
+            <h2 class="section-title" id="progress-title" tabindex="-1">进度条与进度环</h2>
+            <div class="progress-samples">
+              <section class="section-card" aria-labelledby="progress-bar-title">
+                <h3 id="progress-bar-title" class="progress-sample-title">进度条</h3>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-bar-known">确定</label>
+                  <div class="progress-bar-display">
+                    <span class="progress-percentage" aria-hidden="true">64%</span>
+                    <progress class="progress-bar" id="progress-bar-known" max="100" value="64"></progress>
+                  </div>
+                </div>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-bar-unknown">不确定</label>
+                  <progress class="progress-bar" id="progress-bar-unknown"></progress>
+                </div>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-bar-disabled">禁用</label>
+                  <progress class="progress-bar" id="progress-bar-disabled" aria-disabled="true"></progress>
+                </div>
+              </section>
+              <section class="section-card" id="progress-ring-samples" aria-labelledby="progress-ring-title">
+                <h3 id="progress-ring-title" class="progress-sample-title">进度环</h3>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-ring-size">尺寸</label>
+                  <div class="slider-container">
+                    <input class="slider" type="range" id="progress-ring-size" min="16" max="80" value="56">
+                    <output class="slider-value" for="progress-ring-size" id="progress-ring-size-value">56 px</output>
+                  </div>
+                </div>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-ring-known">确定</label>
+                  <div class="progress-ring-display">
+                    <progress class="progress-ring" id="progress-ring-known" max="100" value="64" style="--ds-progress-ring-percent: 64%"></progress>
+                    <span class="progress-percentage" aria-hidden="true">64%</span>
+                  </div>
+                </div>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-ring-unknown">不确定</label>
+                  <div class="progress-ring-display">
+                    <progress class="progress-ring" id="progress-ring-unknown"></progress>
+                  </div>
+                </div>
+                <div class="setting-row progress-sample-row">
+                  <label class="setting-label" for="progress-ring-disabled">禁用</label>
+                  <div class="progress-ring-display">
+                    <progress class="progress-ring" id="progress-ring-disabled" aria-disabled="true"></progress>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
           <section class="section-wrapper" aria-labelledby="info-title">
             <h2 class="section-title" id="info-title" tabindex="-1">内联提示条</h2>
             <div class="section-card">
@@ -642,6 +635,7 @@
             </div>
           </section>
         </section>
+
         <section class="ds-page" id="about" aria-labelledby="about-title" hidden>
           <h1 id="about-title" tabindex="-1">关于</h1>
           <div class="section-card">
@@ -666,13 +660,6 @@
         </section>
       </div>
     </main>
-    <footer class="action-bar action-bar-floating" id="category-navigation">
-      <div class="action-bar-status"><span class="action-bar-message" id="page-status"></span></div>
-      <div class="action-bar-actions">
-        <button class="btn" type="button" id="previous" disabled>上一类</button>
-        <button class="btn btn-primary" type="button" id="next">下一类</button>
-      </div>
-    </footer>
   </div>
 </body>
 </html>

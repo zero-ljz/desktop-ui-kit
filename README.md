@@ -6,7 +6,7 @@ Desktop UI Kit 是一套为小型桌面应用设计的 UI 组件库，适用于�
 
 在仓库根目录运行 `npm run build`，然后用浏览器打开 `examples/gallery.html`。构建脚本只用 Node.js 内置模块。它把 `src/palette.json` 中的浅色和深色值、排版规则和组件样式合成一个可离线分发的文件 `dist/ui.css`。
 
-示例是一个可离线打开的交互式控件图库，分为「按钮与操作」「文本与数值」「选择控件」「标签页」「列表与折叠」「菜单与反馈」。使用导航栏或底部的「上一类」「下一类」浏览示例。顶部的「主题」菜单可切换配色，「密度」菜单可切换默认与紧凑视图，「导航布局」菜单可切换侧边导航和顶部导航。分类地址可直接打开，切换分类时会保留本次试用的控件状态。
+示例是一个可离线打开的交互式控件图库。导航栏可直接进入「按钮与操作」「输入控件」「选择控件」「页面组织」「菜单与弹层」「状态与反馈」。顶部「视图」菜单可切换主题、密度和导航布局。分类与分组地址可直接打开，切换分类时会保留本次试用的控件状态。
 
 ## 在应用中使用
 
@@ -245,7 +245,7 @@ pivot.setValue('alerts');
 
 ## WinUI 3 风格菜单
 
-图库顶部的「分类」菜单可跳转到各组示例。在图库主内容区右键单击或按 Shift+F10，可打开同一组示例菜单。文本输入框保留原生编辑菜单。「菜单与反馈」展示勾选和单选的当前状态。
+图库顶部的「视图」展示菜单栏示例。「菜单与弹层」中的上下文菜单可用按钮打开，也可在示例卡片内右键单击，或聚焦按钮后按 Shift+F10。卡片记录勾选、单选和命令的执行结果。
 
 菜单栏和上下文菜单共用菜单项格式。每一级的 `items` 可传数组，也可传每次展开时返回数组的函数。
 
@@ -309,7 +309,7 @@ const context = bindContextMenu(document.querySelector('.content'), {
 
 确定态的百分比文字可以用 `.progress-percentage` 显示。进度条左上方用小字号显示百分比，进度环在圆心显示百分比，可用直径不足 3rem 时自动隐藏。更新进度值时，同时更新这段文字。
 
-两个组件都可以用 `aria-disabled="true"` 显示灰色静止的禁用状态，并支持系统高对比度和“减少动态效果”。打开图库的「菜单与反馈 → 进度条与进度环」即可看到三种状态，并用滑块调整进度环尺寸。
+两个组件都可以用 `aria-disabled="true"` 显示灰色静止的禁用状态，并支持系统高对比度和“减少动态效果”。在图库的「状态与反馈」页中可比较进度条与进度环的三种状态，并用滑块调整进度环尺寸。
 
 ## 徽章
 
@@ -337,7 +337,7 @@ const name = await showPrompt('输入书架名称。', '我的书架', '重命�
 
 `showAlert` 关闭后返回 `true`。`showConfirm` 返回确认结果。`showPrompt` 确认后返回输入字符串（包括空字符串），取消或按 Esc 时返回 `null`。这些结果均通过 Promise 返回，调用方用 `await` 取得结果后执行业务操作。
 
-离线 HTML 可加载 `dist/dialog.browser.js`，通过 `DesktopUIKit.showConfirm(...)` 等同名接口调用。在图库的「菜单与反馈」中可试用三种消息框并查看返回结果。
+离线 HTML 可加载 `dist/dialog.browser.js`，通过 `DesktopUIKit.showConfirm(...)` 等同名接口调用。在图库的「菜单与弹层」中可试用三种消息框并查看返回结果。
 
 ## 工具提示
 
@@ -369,11 +369,11 @@ const flyout = bindFlyout(document.querySelector('#open-options'),
 
 打开时焦点进入面板，可用 `autofocus` 指定初始控件。再次点击触发按钮、点击外部、把焦点移出面板和触发按钮、按 Esc 或点击带 `data-flyout-close` 的按钮即可关闭。面板内的上下文菜单打开时，按 Esc 会先关闭菜单，再按一次才关闭面板。按 Esc 或从面板内关闭时，焦点会回到触发按钮。
 
-可调用 `flyout.open()`、`flyout.close()` 和 `flyout.destroy()`。离线 HTML 加载 `dist/flyout.browser.js` 后可调用 `DesktopUIKit.bindFlyout`。图库「菜单与反馈 → 浮出面板」演示上、右、下、左四个方向。
+可调用 `flyout.open()`、`flyout.close()` 和 `flyout.destroy()`。离线 HTML 加载 `dist/flyout.browser.js` 后可调用 `DesktopUIKit.bindFlyout`。图库「菜单与弹层」页的浮出面板演示上、右、下、左四个方向。
 
 ## WinUI 3 风格的内联提示条（InfoBar）
 
-在图库的「菜单与反馈」中切换提示类型，可比较信息、成功、警告和错误四种提示条。关闭提示条后，点击「显示提示」可再次预览。
+在图库的「状态与反馈」中切换提示类型，可比较信息、成功、警告和错误四种提示条。关闭提示条后，点击「显示提示」可再次预览。
 
 ```js
 import { createInfoBar } from 'desktop-ui-kit/info-bar';
@@ -410,4 +410,4 @@ showToast('已复制到剪贴板');
 
 字段校验失败时设置 `aria-invalid="true"`，显示带有 `field-error` 类的文字，并把它的 ID 加入输入控件的 `aria-describedby`。校验通过后隐藏错误文字，并从描述中移除它的 ID，保留日常填写提示。
 
-列表使用 `.manage-list`，每个 `.manage-row` 中的 `.manage-main` 可以包含 `.manage-title` 和 `.manage-subtitle`，行末可以放操作按钮。用 `.manage-empty` 显示无数据或无匹配时的说明。搜索、筛选及批量操作由页面组合已有控件并安排布局。图库的「列表与折叠」展示了按控件名称或类名搜索、无匹配结果的空状态，以及跳转到控件分类的行末操作。
+列表使用 `.manage-list`，每个 `.manage-row` 中的 `.manage-main` 可以包含 `.manage-title` 和 `.manage-subtitle`，行末可以放操作按钮。用 `.manage-empty` 显示无数据或无匹配时的说明。搜索、筛选及批量操作由页面组合已有控件并安排布局。图库「页面组织」页的可筛选列表展示了按控件名称或类名搜索、无匹配结果的空状态，以及跳转到对应示例分组的行末操作。

@@ -3,10 +3,10 @@
 DesktopUIKit.bindScrollbarMotion();
 
 const byId = id => document.getElementById(id);
-const links = [...document.querySelectorAll('.sidebar a.sidebar-item')];
-const destinations = new Map(links.map(link => [link, byId(link.hash.slice(1))]));
+const sidebarElement = document.querySelector('.sidebar');
+const navLinks = sidebarElement.querySelectorAll('a.sidebar-item');
 const pages = [...document.querySelectorAll('.ds-page')];
-const categories = links.filter(link => link.closest('.sidebar-primary') && destinations.get(link).matches('.ds-page'));
+const content = document.querySelector('.content');
 const themeOptions = [...byId('theme-options').querySelectorAll('input')];
 function applyTheme(option) {
   option.checked = true;
@@ -15,7 +15,7 @@ function applyTheme(option) {
 byId('theme-options').addEventListener('change', event => applyTheme(event.target));
 applyTheme(themeOptions.find(option => option.checked));
 
-const sidebar = DesktopUIKit.bindSidebar(document.querySelector('.sidebar'), {
+const sidebar = DesktopUIKit.bindSidebar(sidebarElement, {
   narrowQuery: '(max-width: 620px)',
   tooltips: DesktopUIKit
 });
@@ -24,28 +24,30 @@ function radioMenu(label, value, onChange, items) {
   return { type: 'radio-group', label, value, onChange, items };
 }
 const densityLabels = { default: '默认', compact: '紧凑' };
-const densityOptions = Object.entries(densityLabels).map(([value, label]) => ({ label, value }));
-function densityMenuItems() {
-  return [radioMenu('视图密度', document.body.dataset.density, density => {
+const densityOptions = Object.entries(densityLabels).map(([value, label]) => ({ label: label + '密度', value }));
+function densityMenu() {
+  return radioMenu('视图密度', document.body.dataset.density, density => {
     document.body.dataset.density = density;
     updateMenuStatus();
-  }, densityOptions)];
+  }, densityOptions);
 }
 const menuBar = DesktopUIKit.createMenuBar({
   label: '图库菜单',
-  menus: [
-    { label: '分类', items: () => [radioMenu('图库分类', categories.find(link => !destinations.get(link).hidden)?.hash,
-      hash => categories.find(link => link.hash === hash).click(),
-      categories.map(link => ({ label: link.querySelector('.sidebar-label').textContent, value: link.hash })))] },
-    { label: '主题', items: () => [radioMenu('图库主题', document.body.dataset.theme,
-      value => applyTheme(themeOptions.find(option => option.value === value)),
-      themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value })))] },
-    { label: '密度', items: densityMenuItems },
-    { label: '导航布局', items: () => [radioMenu('导航布局', navigationMode, mode => {
-      sidebar.setMode(mode);
-      navigationMode = mode;
-    }, [{ label: '侧边导航', value: 'side' }, { label: '顶部导航', value: 'top' }])] }
-  ]
+  menus: [{
+    label: '视图',
+    items: () => [
+      radioMenu('图库主题', document.body.dataset.theme,
+        value => applyTheme(themeOptions.find(option => option.value === value)),
+        themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value }))),
+      { type: 'separator' },
+      densityMenu(),
+      { type: 'separator' },
+      radioMenu('导航布局', navigationMode, mode => {
+        sidebar.setMode(mode);
+        navigationMode = mode;
+      }, [{ label: '侧边导航', value: 'side' }, { label: '顶部导航', value: 'top' }])
+    ]
+  }]
 });
 byId('gallery-menu').replaceWith(menuBar);
 
@@ -212,38 +214,31 @@ byId('preview-prompt').addEventListener('click', async () => {
 });
 const alertIcon = document.createElement('span');
 alertIcon.textContent = 'ⓘ';
+const contextMenuPreview = byId('context-menu-preview');
 const menuStatus = byId('menu-result');
-let showGrid = true;
 function updateMenuStatus(action) {
-  menuStatus.textContent = `网格${showGrid ? '已开启' : '已关闭'} · 视图密度为${densityLabels[document.body.dataset.density]}${action ? ' · ' + action : ''}`;
-  if (action && menuStatus.closest('[hidden]')) DesktopUIKit.showToast(action);
+  const gridStatus = contextMenuPreview.classList.contains('has-grid') ? '已开启' : '已关闭';
+  menuStatus.textContent = `网格${gridStatus} · 视图密度为${densityLabels[document.body.dataset.density]}${action ? ' · ' + action : ''}`;
 }
 updateMenuStatus();
-const textInputTypes = ['text', 'search', 'password', 'number', 'url', 'email', 'tel'];
-const previewMenu = DesktopUIKit.bindContextMenu(document.querySelector('.content'), {
+const previewMenu = DesktopUIKit.bindContextMenu(contextMenuPreview, {
   label: '预览操作',
-  shouldOpen: ({ target }) => {
-    if (target.isContentEditable || target instanceof HTMLTextAreaElement) return false;
-    return !(target instanceof HTMLInputElement && textInputTypes.includes(target.type));
-  },
+  trigger: byId('preview-context-menu'),
   items: () => [
-    { label: '打开提示框', icon: alertIcon, shortcut: 'Ctrl+I', onSelect: () => byId('preview-alert').click() },
+    { label: '打开提示框', icon: alertIcon, onSelect: () => byId('preview-alert').click() },
     { label: '打开确认框', icon: '✓', onSelect: () => byId('preview-confirm').click() },
     { type: 'separator' },
-    { label: '显示网格', type: 'checkbox', checked: showGrid, onSelect: checked => {
-      showGrid = checked;
+    { label: '显示网格', type: 'checkbox', checked: contextMenuPreview.classList.contains('has-grid'), onSelect: checked => {
+      contextMenuPreview.classList.toggle('has-grid', checked);
       updateMenuStatus();
     } },
-    { label: '视图密度', items: densityMenuItems },
+    { label: '视图密度', items: () => [densityMenu()] },
     { type: 'separator' },
-    { label: '更多操作', items: [
-      { label: '导出预览', items: [
-        { label: '纯文本', onSelect: () => updateMenuStatus('已选择纯文本导出') },
-        { label: 'JSON', onSelect: () => updateMenuStatus('已选择 JSON 导出') },
-        { type: 'separator' },
-        { label: '导出为 PDF', disabled: true }
-      ] },
-      { label: '从模板新建', disabled: true, items: [{ label: '空白模板' }] }
+    { label: '导出预览', items: [
+      { label: '纯文本', onSelect: () => updateMenuStatus('已选择纯文本导出') },
+      { label: 'JSON', onSelect: () => updateMenuStatus('已选择 JSON 导出') },
+      { type: 'separator' },
+      { label: '导出为 PDF', disabled: true }
     ] },
     { label: '重命名', shortcut: 'F2', disabled: true }
   ]
@@ -295,31 +290,24 @@ function showPanel(focusHeading = false) {
   menuBar.close();
   previewMenu.close();
   for (const flyout of sampleFlyouts) flyout.close();
-  const current = links.find(link => link.hash === location.hash) || links[0];
-  const destination = destinations.get(current);
-  const page = destination.closest('.ds-page');
-  const index = categories.findIndex(link => destinations.get(link) === page);
+  const destination = byId(location.hash.slice(1));
+  const page = destination?.closest('.ds-page') ?? pages[0];
   for (const panel of pages) panel.hidden = panel !== page;
-  for (const link of links) {
-    if (link === current) link.setAttribute('aria-current', 'page');
+  for (const link of navLinks) {
+    if (link.hash === '#' + page.id) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  byId('category-navigation').hidden = index < 0;
-  if (index >= 0) {
-    byId('previous').disabled = index === 0;
-    byId('next').disabled = index === categories.length - 1;
-    byId('page-status').textContent = `第 ${index + 1} 类，共 ${categories.length} 类`;
-  }
-  document.querySelector('.content').scrollTop = 0;
-  const heading = destination === page ? page.querySelector('h1') : destination;
-  if (destination !== page) heading.scrollIntoView({ block: 'start' });
+  const section = destination?.closest('.section-wrapper');
+  const heading = (section ?? page).querySelector('h1, h2');
+  content.scrollTop = 0;
+  if (section) heading.scrollIntoView({ block: 'start' });
   if (focusHeading) heading.focus({ preventScroll: true });
 }
-function moveCategory(offset) {
-  const index = categories.findIndex(link => !destinations.get(link).hidden);
-  categories[index + offset]?.click();
-}
-byId('previous').addEventListener('click', () => moveCategory(-1));
-byId('next').addEventListener('click', () => moveCategory(1));
+sidebarElement.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest('a.sidebar-item')?.hash !== location.hash) return;
+  event.preventDefault();
+  showPanel(true);
+});
 window.addEventListener('hashchange', () => showPanel(true));
 showPanel();
