@@ -53,6 +53,72 @@ function bindSearchInput(input, { clearLabel = '清空搜索' } = {}) {
   };
 }
 
+function bindSegmentedControl(root) {
+  const doc = root.ownerDocument;
+  const view = doc.defaultView;
+  const events = new AbortController();
+  const { signal } = events;
+  const motion = view.matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const indicator = doc.createElement('span');
+  indicator.className = 'segmented-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  const radio = ':scope > label > input[type="radio"]';
+  const selectedLabel = () => root.querySelector(`${radio}:checked:enabled + span`);
+  let selected = selectedLabel();
+  let movement;
+
+  function finish() {
+    movement?.cancel();
+    movement = undefined;
+    indicator.remove();
+  }
+
+  function refresh() {
+    if (signal.aborted) return;
+    const next = selectedLabel();
+    if (next === selected) return;
+    const previous = selected;
+    selected = next;
+    if (!motion.matches || !indicator.animate || !previous || !next) {
+      finish();
+      return;
+    }
+
+    // Start at the indicator's current position when the selection changes mid-animation.
+    const from = (movement ? indicator : previous).getBoundingClientRect();
+    const to = next.getBoundingClientRect();
+    finish();
+    if (!from.width || !from.height || !to.width || !to.height) return;
+
+    const bounds = root.getBoundingClientRect();
+    Object.assign(indicator.style, {
+      left: `${to.left - bounds.left - root.clientLeft + root.scrollLeft}px`,
+      top: `${to.top - bounds.top - root.clientTop + root.scrollTop}px`,
+      width: `${to.width}px`,
+      height: `${to.height}px`
+    });
+    root.prepend(indicator);
+    const animation = indicator.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+      { transform: 'none' }
+    ], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+    movement = animation;
+    animation.onfinish = () => { if (movement === animation) finish(); };
+  }
+
+  root.addEventListener('change', refresh, { signal });
+  root.querySelector(radio)?.form?.addEventListener('reset', () => view.setTimeout(refresh), { signal });
+  motion.addEventListener('change', finish, { signal });
+  view.addEventListener('resize', finish, { signal });
+  return {
+    refresh,
+    destroy() {
+      events.abort();
+      finish();
+    }
+  };
+}
+
 function bindNumberStepper(input) {
   const field = input.parentElement;
   const events = new AbortController();

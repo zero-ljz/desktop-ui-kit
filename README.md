@@ -145,6 +145,7 @@ const navigation = bindSidebar(document.querySelector('.sidebar'), {
 | 方法 | 用法 |
 | --- | --- |
 | `bindSearchInput(input, { clearLabel } = {})` | `clearLabel` 设置清除按钮的可访问名称，默认是「清空搜索」。直接修改 `input.value` 后调用返回对象的 `refresh()`，`destroy()` 移除自定义清除按钮并恢复原生行为。 |
+| `bindSegmentedControl(root)` | 为 `.segmented-control` 加上选中底板的滑动动画。直接修改单选框的 `checked` 后调用返回对象的 `refresh()`，`destroy()` 解除绑定。系统启用减少动态效果或强制配色时直接显示选中项。 |
 | `bindPathPicker(input, button, options)` | `kind` 可选 `file` 或 `directory`。浏览器预览显示所选名称，也可手动输入路径。桌面宿主可传入 `choose({ kind, value })` 返回完整路径，支持 Promise。返回 `null` 或取消选择时保留原值。打开失败可通过 `onError(error)` 处理。 |
 | `bindShortcutInput(input, record, clear)` | 点击输入框或录入按钮开始，也可聚焦输入框后按 Enter。Esc 或移开焦点取消，清除按钮移除当前组合。宿主读取文本框中的值，自行注册快捷键。 |
 | `bindPasswordInput(input, button)` | 将 `type="password"` 输入框与「显示密码」按钮绑定。切换显隐时保留输入值。 |

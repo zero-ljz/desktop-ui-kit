@@ -11,6 +11,7 @@ const pages = [...document.querySelectorAll('.ds-page')];
 const content = document.querySelector('.content');
 const themeExample = byId('theme-options');
 const themeOptions = [...themeExample.querySelectorAll('input')];
+const themeSegments = DesktopUIKit.bindSegmentedControl(themeExample);
 const settingsOptions = {
   theme: themeOptions.map(option => ({ label: option.labels[0].textContent, value: option.value })),
   density: [{ label: '默认', value: 'default' }, { label: '紧凑', value: 'compact' }],
@@ -48,6 +49,7 @@ for (const [name, toggle] of Object.entries(settingsToggles)) {
 function applyTheme(value) {
   document.body.dataset.theme = value;
   themeOptions.find(option => option.value === value).checked = true;
+  themeSegments.refresh();
 }
 
 const accentTokens = ['accent', 'accent-hover', 'accent-text', 'accent-surface', 'accent-border'];

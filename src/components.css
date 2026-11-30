@@ -540,6 +540,13 @@
 }
 :where(.ds-settings) .search-clear::after { transform: rotate(-45deg); }
 
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ds-settings) .search-clear:not([hidden]) { animation: ds-search-clear-enter 110ms ease-out; }
+  @keyframes ds-search-clear-enter {
+    from { opacity: 0; }
+  }
+}
+
 /* Color picker and tag editor */
 :where(.ds-settings) .color-swatch {
   width: 40px;
@@ -1058,6 +1065,7 @@
 
 /* Segmented control */
 :where(.ds-settings) .segmented-control {
+  position: relative;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -1103,8 +1111,8 @@
   inset: 2px 0;
   border-radius: inherit;
 }
-:where(.ds-settings) .segmented-control label:first-child span::before { inset-inline-start: 2px; }
-:where(.ds-settings) .segmented-control label:last-child span::before { inset-inline-end: 2px; }
+:where(.ds-settings) .segmented-control label:first-of-type span::before { inset-inline-start: 2px; }
+:where(.ds-settings) .segmented-control label:last-of-type span::before { inset-inline-end: 2px; }
 :where(.ds-settings) .segmented-control input:enabled:not(:checked):hover + span::before {
   background: var(--ds-bg-hover);
 }
@@ -1112,10 +1120,23 @@
   transform: scale(.96);
   background: var(--ds-bg-active);
 }
-:where(.ds-settings) .segmented-control input:checked + span {
+:where(.ds-settings) .segmented-control input:checked + span,
+:where(.ds-settings) .segmented-control > .segmented-indicator {
   border-color: var(--ds-border);
   border-bottom-color: var(--ds-btn-border-bottom);
   background: var(--ds-bg-surface);
+}
+:where(.ds-settings) .segmented-control > .segmented-indicator {
+  position: absolute;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--ds-radius-sm);
+  transform-origin: top left;
+  pointer-events: none;
+}
+:where(.ds-settings) .segmented-control:has(> .segmented-indicator) input:checked + span {
+  border-color: transparent;
+  background: transparent;
 }
 :where(.ds-settings) .segmented-control input:focus-visible + span {
   outline: 2px solid var(--ds-text-primary);

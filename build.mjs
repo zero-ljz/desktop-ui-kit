@@ -42,7 +42,7 @@ const usesDensity = new Set(['select', 'sidebar', 'dialog', 'tooltip', 'flyout',
 
 for (const [name, exports] of [
   ['scrollbars', 'bindScrollbarMotion'],
-  ['inputs', 'bindNumberStepper, bindSearchInput, bindSlider, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
+  ['inputs', 'bindNumberStepper, bindSearchInput, bindSegmentedControl, bindSlider, bindPathPicker, bindShortcutInput, bindPasswordInput, bindColorInput, createTagInput'],
   ['select', 'createSelect, bindEditableSelect, createMultiSelect'],
   ['pivot', 'bindPivot'],
   ['sidebar', 'bindSidebar'],

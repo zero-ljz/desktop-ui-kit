@@ -16,12 +16,18 @@ function showToast(message, { root, duration = 3000 } = {}) {
     status.className = 'ds-toast';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-atomic', 'true');
-    toast = { status };
+    const motion = view.matchMedia('(prefers-reduced-motion: no-preference)');
+    toast = { status, motion };
+    motion.addEventListener('change', () => {
+      if (!motion.matches) toast.exit?.finish();
+    });
     toastsByDocument.set(doc, toast);
   }
 
   view.clearTimeout(toast.timeout);
   view.cancelAnimationFrame(toast.frame);
+  toast.exit?.cancel();
+  toast.exit = null;
   toast.stopDensity?.();
   toast.stopDensity = followOverlayDensity(toast.status, root || (activeRoot ? active : host));
   toast.status.replaceChildren();
@@ -36,9 +42,25 @@ function showToast(message, { root, duration = 3000 } = {}) {
       bubble.textContent = text;
       toast.status.append(bubble);
       toast.timeout = view.setTimeout(() => {
-        toast.stopDensity();
-        toast.stopDensity = null;
-        toast.status.replaceChildren();
+        function dismiss() {
+          if (bubble.parentNode !== toast.status) return;
+          toast.exit = null;
+          toast.stopDensity();
+          toast.stopDensity = null;
+          bubble.remove();
+        }
+
+        if (!toast.motion.matches || !bubble.animate) {
+          dismiss();
+          return;
+        }
+        const { opacity, transform } = view.getComputedStyle(bubble);
+        const exit = bubble.animate([
+          { opacity, transform },
+          { opacity: 0, transform: 'translateY(6px)' }
+        ], { duration: 140, easing: 'ease-in', fill: 'forwards' });
+        toast.exit = exit;
+        exit.finished.then(dismiss, dismiss);
       }, delay);
     });
   });
