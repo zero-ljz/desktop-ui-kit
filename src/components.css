@@ -480,29 +480,20 @@
   width: 100%;
   padding-inline-start: 34px;
 }
-:where(.ds-settings) .search-box::before,
-:where(.ds-settings) .search-box::after {
+:where(.ds-settings) .search-box::before {
   content: "";
   position: absolute;
+  inset-block-start: calc(50% - 8px);
+  inset-inline-start: 10px;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  --ds-search-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='6.5' cy='6.5' r='4.25'/%3E%3Cpath d='M9.5 9.5l4.25 4.25'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ds-search-mask) center / contain no-repeat;
+  mask: var(--ds-search-mask) center / contain no-repeat;
   pointer-events: none;
 }
-:where(.ds-settings) .search-box::before {
-  inset-block-start: calc(50% - 7px);
-  inset-inline-start: 12px;
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-:where(.ds-settings) .search-box::after {
-  inset-block-start: calc(50% + 4px);
-  inset-inline-start: 20px;
-  width: 6px;
-  border-block-start: 1.5px solid currentColor;
-  border-radius: 2px;
-  transform: rotate(45deg);
-}
-:where(.ds-settings) .search-box:dir(rtl)::after { transform: rotate(-45deg); }
+:where(.ds-settings) .search-box:dir(rtl)::before { transform: scaleX(-1); }
 :where(.ds-settings) .search-box:has(> .search-clear) > .input-text {
   padding-inline-end: 36px;
 }
@@ -1222,6 +1213,13 @@
   :where(.ds-settings) .settings-expander-chevron:empty::before {
     forced-color-adjust: none;
     background-color: CanvasText;
+  }
+  :where(.ds-settings) .search-box::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  :where(.ds-settings) .search-box:has(> input:disabled)::before {
+    background-color: GrayText;
   }
   :where(.ds-settings) :is(.input-text, .select-box):focus-visible,
   :where(.ds-settings) :is(.tag-field, .number-stepper):focus-within {

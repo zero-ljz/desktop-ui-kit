@@ -94,6 +94,13 @@
   forced-color-adjust: var(--ds-sidebar-marker-color-adjust, auto);
   pointer-events: none;
 }
+:where(.ds-settings) .sidebar-selection-moving::before { visibility: hidden; }
+:where(.ds-settings) .sidebar-selection-marker { translate: 0 -50%; }
+:where(.ds-settings) .sidebar-selection-horizontal {
+  width: 16px;
+  height: 3px;
+  translate: -50% -100%;
+}
 :where(.ds-settings) .sidebar-branch-toggle {
   color: var(--ds-text-secondary);
   font-weight: 400;

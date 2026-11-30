@@ -36,6 +36,7 @@ function bindSidebar(sidebar, {
   const { signal } = events;
   const scrollbar = primary ? createSidebarScrollbar(sidebar, primary, signal) : null;
   const motion = primary ? createSidebarMotion(primary, signal, scrollbar.update) : null;
+  const finishSelectionMotion = bindSidebarSelectionMotion(sidebar, primary, signal);
   let currentMode;
   let overflow;
   let sideScrollTop = primary?.scrollTop ?? 0;
@@ -78,6 +79,7 @@ function bindSidebar(sidebar, {
     app.classList.toggle('sidebar-narrow', narrowSide);
     app.classList.toggle('sidebar-overlay-open', overlayOpen);
     const updateCompact = () => app.classList.toggle('sidebar-compact', nextCompact);
+    if (compact !== nextCompact) finishSelectionMotion();
     if (motion && animate && side && compact !== undefined && compact !== nextCompact) {
       motion.run(primary.querySelectorAll(':scope > .sidebar-branch > .sidebar-subnav'), updateCompact);
     } else {
@@ -102,6 +104,7 @@ function bindSidebar(sidebar, {
     if (value === currentMode) return;
     const focused = document.activeElement;
     motion?.finish();
+    finishSelectionMotion();
     if (value === 'top') sideScrollTop = primary.scrollTop;
     else overflow?.disable();
     currentMode = value;
@@ -199,6 +202,109 @@ function sidebarEntryButton(entry) {
 function firstSidebarEntry(container) {
   return [...container.children].map(sidebarEntryButton)
     .find(item => item?.tabIndex >= 0 && !item.disabled && item.getClientRects().length);
+}
+
+function bindSidebarSelectionMotion(sidebar, primary, signal) {
+  const preference = matchMedia('(prefers-reduced-motion: no-preference)');
+  const marker = document.createElement('span');
+  marker.className = 'sidebar-moving-marker sidebar-selection-marker';
+  marker.setAttribute('aria-hidden', 'true');
+  const popupSelector = '.sidebar-branch-flyout, .sidebar-overflow';
+  const selection = () => {
+    const items = sidebar.querySelectorAll(`${sidebarCurrentItem}:not(.sidebar-overflow-toggle)`);
+    return items.length === 1 ? items[0] : null;
+  };
+  let current = selection();
+  let activePopup;
+  let target;
+  let animation;
+
+  function visibleItem(item) {
+    if (!item || !sidebar.contains(item)) return;
+    const overflow = item.closest('.sidebar-overflow[hidden]');
+    if (overflow) return overflow.previousElementSibling;
+    const panel = item.closest('.sidebar-subnav');
+    return panel && (panel.hidden || sidebar.closest('.sidebar-compact'))
+      ? sidebarEntryButton(panel.parentElement) : item;
+  }
+
+  function markerPoint(element, horizontal) {
+    const { top, right, bottom, left } = element.getBoundingClientRect();
+    return horizontal ? { x: (left + right) / 2, y: bottom } : { x: left, y: (top + bottom) / 2 };
+  }
+
+  function isClipped(item, point, surface) {
+    const scroller = item.closest('.sidebar-primary, .sidebar-secondary');
+    if (!scroller || scroller === surface || !surface.contains(scroller)) return false;
+    const bounds = scroller.getBoundingClientRect();
+    return point.x < bounds.left || point.x > bounds.right || point.y < bounds.top || point.y > bounds.bottom;
+  }
+
+  function finish() {
+    animation?.cancel();
+    animation = undefined;
+    target?.classList.remove('sidebar-selection-moving');
+    target = undefined;
+    activePopup = undefined;
+    marker.remove();
+  }
+
+  function update() {
+    const next = selection();
+    const to = visibleItem(next);
+    const popup = to?.closest(popupSelector);
+    if (current === next) {
+      if (target && (target !== to || popup !== activePopup || !target.getClientRects().length)) finish();
+      return;
+    }
+    const from = visibleItem(current);
+    current = next;
+    if (!preference.matches || !marker.animate || from === to || from?.closest(popupSelector) !== popup ||
+        !from?.getClientRects().length || !to?.getClientRects().length) {
+      finish();
+      return;
+    }
+
+    const horizontal = !popup && sidebar.parentElement.classList.contains('sidebar-top');
+    const inPrimary = !horizontal && primary?.contains(from) && primary.contains(to);
+    const surface = popup || (inPrimary ? primary : sidebar);
+    // Sample the displayed marker before canceling, so rapid switches continue from its current position.
+    const origin = from === target ? marker : from;
+    const start = markerPoint(origin, horizontal);
+    const end = markerPoint(to, horizontal);
+    if ((origin === from && isClipped(from, start, surface)) || isClipped(to, end, surface)) {
+      finish();
+      return;
+    }
+    const bounds = surface.getBoundingClientRect();
+    const left = bounds.left + surface.clientLeft - surface.scrollLeft;
+    const top = bounds.top + surface.clientTop - surface.scrollTop;
+    const translate = ({ x, y }) => `translate(${x - left}px, ${y - top}px)`;
+    finish();
+    target = to;
+    activePopup = popup;
+    target.classList.add('sidebar-selection-moving');
+    marker.classList.toggle('sidebar-selection-horizontal', horizontal);
+    surface.append(marker);
+    const movement = marker.animate([{ transform: translate(start) }, { transform: translate(end) }], {
+      duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both'
+    });
+    animation = movement;
+    movement.onfinish = () => { if (animation === movement) finish(); };
+  }
+
+  const observer = new MutationObserver(update);
+  observer.observe(sidebar, { subtree: true, childList: true, attributeFilter: ['aria-current', 'class', 'hidden'] });
+  preference.addEventListener('change', finish, { signal });
+  sidebar.addEventListener('scroll', () => {
+    if (marker.parentElement === sidebar) finish();
+  }, { capture: true, passive: true, signal });
+  window.addEventListener('resize', finish, { signal });
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    finish();
+  }, { once: true });
+  return finish;
 }
 
 function positionSidebarPopup(trigger, popup) {
@@ -507,6 +613,10 @@ function createSidebarOverflow(primary, label, signal, prepareMove, motion) {
   let frame = 0;
   let enabled = false;
 
+  function updateSelection() {
+    trigger.classList.toggle('active', Boolean(popup.querySelector(sidebarCurrentItem)));
+  }
+
   function position() {
     if (!popup.hidden) positionSidebarPopup(trigger, popup);
   }
@@ -585,7 +695,7 @@ function createSidebarOverflow(primary, label, signal, prepareMove, motion) {
       }
     }
     trigger.hidden = !popup.querySelector('.sidebar-item');
-    trigger.classList.toggle('active', Boolean(popup.querySelector(sidebarCurrentItem)));
+    updateSelection();
     if (trigger.hidden) close();
     else position();
 
@@ -613,6 +723,7 @@ function createSidebarOverflow(primary, label, signal, prepareMove, motion) {
   let stopDensity;
   const popupResizes = new ResizeObserver(position);
   const mutations = new MutationObserver(records => {
+    updateSelection();
     // Positioning the popover changes its inline style and doesn't affect item widths.
     if (records.some(record => record.target !== popup || record.type === 'childList')) schedule();
   });
